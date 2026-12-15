@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Chờ duyệt</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#1D4ED8}a:hover{color:#1E40AF}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid #93B4F5;outline-offset:1px}
+</style>
+</helmet>
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #16181D; background: #F6F7F9; min-height: 2150px">
+<dc-import name="TopBar" lang="{{lang}}" role="{{role}}" active="approvals" on-lang="{{onLang}}" on-role="{{onRole}}" hint-size="100%,65px"></dc-import>
+<main style="max-width: 1232px; margin: 0 auto; padding: 32px 16px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.25">{{t.title}}</h1>
+<p style="margin: 6px 0 0; font-size: 16px; line-height: 1.5; color: #5B6170">{{intro}}</p>
+</div>
+<sc-if value="{{isMember}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 14px 18px; border-radius: 12px; background: #EEF3FE; color: #1E3A8A; font-size: 15px; line-height: 1.5">{{t.memberNote}}</p>
+</sc-if>
+
+<sc-for list="{{items}}" as="it" hint-placeholder-count="4">
+<article style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 20px; display: flex; flex-wrap: wrap; gap: 20px 28px">
+
+<div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<span style="{{it.chipStyle}}">
+<sc-if value="{{it.isIn}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
+<sc-if value="{{it.isExtra}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"></path><path d="M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"></path></svg></sc-if>
+<sc-if value="{{it.isUnclear}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 1-1 1.7V15"></path><path d="M12 19h.01"></path></svg></sc-if>
+<sc-if value="{{it.isOver}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"></path><path d="M20 4v5h-5"></path><path d="M20 12a8 8 0 0 1-14 5.3L4 15"></path><path d="M4 20v-5h5"></path></svg></sc-if>
+{{it.kindLabel}}</span>
+<a href="Project.dc.html" style="font-size: 15px; font-weight: 600">{{it.project}}</a>
+<span style="font-size: 14px; color: #5B6170">{{it.meta}}</span>
+</div>
+<h2 style="margin: 0; font-size: 20px; line-height: 1.35">{{it.request}}</h2>
+<blockquote style="margin: 0; padding: 10px 14px; background: #F6F7F9; border-radius: 10px; font-size: 15px; line-height: 1.5; color: #3A3F4B">“{{it.quote}}”</blockquote>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; font-weight: 600; color: #5B6170; text-transform: uppercase; letter-spacing: 0.04em">{{t.aiReason}}</span>
+<p style="margin: 0; font-size: 15px; line-height: 1.55">{{it.reason}}</p>
+</div>
+</div>
+
+<div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 16px; background: #FAFBFC; border: 1px solid #EEF0F3; border-radius: 12px">
+<sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px">
+<label for="{{it.kindId}}" style="font-size: 14px; font-weight: 600">{{t.label}}</label>
+<select id="{{it.kindId}}" value="{{it.kind}}" onChange="{{it.onKind}}" style="height: 46px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 10px; font-family: inherit; font-size: 15px; background: #FFFFFF; color: #16181D">
+<option value="in">{{t.in}}</option><option value="extra">{{t.extra}}</option><option value="unclear">{{t.unclear}}</option><option value="over">{{t.over}}</option>
+</select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="{{it.typeId}}" style="font-size: 14px; font-weight: 600">{{t.workType}}</label>
+<select id="{{it.typeId}}" value="{{it.type}}" onChange="{{it.onType}}" style="height: 46px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 10px; font-family: inherit; font-size: 15px; background: #FFFFFF; color: #16181D">
+<option value="design">Thiết kế</option><option value="web">Lập trình web</option><option value="content">Viết nội dung</option><option value="ads">Chạy quảng cáo</option>
+</select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="{{it.hoursId}}" style="font-size: 14px; font-weight: 600">{{t.hours}}</label>
+<input id="{{it.hoursId}}" type="number" min="0" step="0.5" value="{{it.hours}}" onChange="{{it.onHours}}" style="height: 46px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 10px; font-family: inherit; font-size: 15px; box-sizing: border-box; width: 100%">
+</div>
+</div>
+</sc-if>
+<sc-if value="{{readOnly}}" hint-placeholder-val="{{ false }}">
+<dl style="margin: 0; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px 12px; font-size: 15px">
+<dt style="color: #5B6170">{{t.workType}}</dt><dd style="margin: 0; font-weight: 500">{{it.typeName}}</dd>
+<dt style="color: #5B6170">{{t.hours}}</dt><dd style="margin: 0; font-weight: 500">{{it.hours}}</dd>
+</dl>
+</sc-if>
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid #E3E6EB">
+<span style="font-size: 14px; color: #5B6170">{{it.moneyLabel}}</span>
+<span style="font-size: 22px; font-weight: 700">{{it.money}}</span>
+</div>
+<span style="{{it.statusStyle}}">{{it.statusLabel}}</span>
+<sc-if value="{{it.showPendingActions}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<button type="button" onClick="{{it.doQuote}}" style="height: 46px; border: 0; border-radius: 10px; background: #1D4ED8; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">{{t.quoted}}</button>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button type="button" onClick="{{it.doFree}}" style="min-height: 46px; padding: 4px 8px; border: 1px solid #86C59A; border-radius: 10px; background: #FFFFFF; color: #166534; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{t.free}}</button>
+<button type="button" onClick="{{it.doAsk}}" style="min-height: 46px; padding: 4px 8px; border: 1px solid #C9CED6; border-radius: 10px; background: #FFFFFF; color: #16181D; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{t.ask}}</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{it.showQuoteActions}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button type="button" onClick="{{it.doAccept}}" style="height: 46px; border: 0; border-radius: 10px; background: #166534; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">{{t.accept}}</button>
+<button type="button" onClick="{{it.doReject}}" style="height: 46px; border: 1px solid #C9CED6; border-radius: 10px; background: #FFFFFF; color: #16181D; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{t.reject}}</button>
+</div>
+</sc-if>
+<sc-if value="{{it.showDecided}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 14px; color: #5B6170">{{t.decidedBy}}</span>
+<sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{it.doUndo}}" style="min-height: 40px; padding: 0 12px; border: 0; background: transparent; color: #1D4ED8; font-family: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; cursor: pointer">{{t.undo}}</button>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</article>
+</sc-for>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2150}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    var lang = 'vi', role = 'leader';
+    try { lang = localStorage.getItem('sc_lang') || 'vi'; role = localStorage.getItem('sc_role') || 'leader'; } catch (e) {}
+    this.state = {
+      lang: lang, role: role,
+      items: [
+        { id: 'a1', project: 'Website quán cà phê Mộc', by: 'Minh Quân', kind: 'over', type: 'design', hours: '2', status: 'pending', request: 'Đổi màu logo sang xanh rêu', quote: 'Em ơi, đổi giúp chị màu logo sang xanh rêu nhé.', reason: 'Hạng mục Logo cho 2 lần sửa miễn phí và đã dùng hết 2/2. Lần sửa này cần báo giá.' },
+        { id: 'a2', project: 'Website quán cà phê Mộc', by: 'Minh Quân', kind: 'extra', type: 'web', hours: '6', status: 'pending', request: 'Thêm trang Tuyển dụng', quote: 'Thêm cho chị trang Tuyển dụng…', reason: 'Phạm vi đã chốt gồm 5 trang: Trang chủ, Thực đơn, Giới thiệu, Tin tức, Liên hệ. Trang Tuyển dụng không có trong danh sách.' },
+        { id: 'a3', project: 'Website quán cà phê Mộc', by: 'Minh Quân', kind: 'unclear', type: 'design', hours: '3', status: 'pending', request: 'Làm banner Facebook cho ngày khai trương', quote: '…với làm luôn mấy cái banner Facebook cho ngày khai trương nha.', reason: 'Hạng mục “Hỗ trợ truyền thông khai trương” chỉ ghi 1 bài đăng Fanpage, không nói rõ có thiết kế banner. Nên hỏi lại khách trước khi làm.' },
+        { id: 'a4', project: 'Bộ nhận diện tiệm bánh Mây', by: 'Hải Yến', kind: 'extra', type: 'design', hours: '3', status: 'pending', request: 'Thiết kế thêm mẫu túi giấy đựng bánh', quote: 'Bên em làm giúp chị luôn mẫu túi giấy in logo nhé, để kịp đặt in tuần sau.', reason: 'Phạm vi đã chốt gồm logo, danh thiếp và tem dán hộp bánh. Túi giấy không có trong danh sách.' }
+      ]
+    };
+  }
+  setLang(l) { try { localStorage.setItem('sc_lang', l); } catch (e) {} this.setState({ lang: l }); }
+  setRole(r) { try { localStorage.setItem('sc_role', r); } catch (e) {} this.setState({ role: r }); }
+  update(id, patch) {
+    this.setState({ items: this.state.items.map(function (x) { return x.id === id ? Object.assign({}, x, patch) : x; }) });
+  }
+  renderVals() {
+    var T = {
+      vi: {
+        title: 'Chờ duyệt', introLeader: 'Các yêu cầu khách vừa gửi, gom từ mọi dự án. Bạn có thể sửa nhãn, loại việc và số giờ trước khi quyết định.',
+        introMember: 'Các yêu cầu khách vừa gửi, gom từ mọi dự án.',
+        memberNote: 'Bạn đang xem với vai Thành viên: chỉ xem được, trưởng nhóm sẽ quyết định.',
+        aiReason: 'Lý do AI đưa ra', label: 'Nhãn', workType: 'Loại việc', hours: 'Số giờ',
+        moneyIfCharged: 'Thành tiền nếu tính phí', moneyFree: 'Trong phạm vi',
+        in: 'Trong phạm vi', extra: 'Phát sinh – cần báo giá', unclear: 'Mập mờ – hỏi lại khách', over: 'Vượt số lần sửa',
+        quoted: 'Đã báo giá', free: 'Làm miễn phí', ask: 'Cần hỏi lại khách', accept: 'Khách đồng ý', reject: 'Khách từ chối',
+        st_pending: 'Chờ duyệt', st_free: 'Đã quyết: Làm miễn phí', st_quoted: 'Đã báo giá – chờ khách trả lời', st_ask: 'Đã quyết: Cần hỏi lại khách', st_accepted: 'Khách đồng ý – sẽ thu thêm', st_rejected: 'Khách từ chối – không làm',
+        decidedBy: 'Quyết định bởi Ngọc Lan · vừa xong', undo: 'Hoàn tác', sentBy: 'Gửi bởi ', ago: ' · 5 phút trước', free0: 'Miễn phí'
+      },
+      en: {
+        title: 'Pending approval', introLeader: 'New client requests from every project. You can change the label, work type and hours before deciding.',
+        introMember: 'New client requests from every project.',
+        memberNote: 'You are viewing as a Member: view only. The team lead makes the decision.',
+        aiReason: 'AI’s reason', label: 'Label', workType: 'Work type', hours: 'Hours',
+        moneyIfCharged: 'Amount if charged', moneyFree: 'In scope',
+        in: 'In scope', extra: 'Extra – needs a quote', unclear: 'Unclear – ask the client', over: 'Over revision limit',
+        quoted: 'Quote sent', free: 'Do it free', ask: 'Ask the client', accept: 'Client accepted', reject: 'Client declined',
+        st_pending: 'Pending approval', st_free: 'Decided: do it free', st_quoted: 'Quote sent – waiting for the client', st_ask: 'Decided: ask the client', st_accepted: 'Client accepted – will be charged', st_rejected: 'Client declined – not doing it',
+        decidedBy: 'Decided by Ngọc Lan · just now', undo: 'Undo', sentBy: 'Sent by ', ago: ' · 5 min ago', free0: 'Free'
+      }
+    };
+    var rates = { design: 300000, web: 400000, content: 200000, ads: 250000 };
+    var typeNames = { design: 'Thiết kế', web: 'Lập trình web', content: 'Viết nội dung', ads: 'Chạy quảng cáo' };
+    var s = this.state, self = this, t = T[s.lang] || T.vi;
+    var leader = s.role === 'leader';
+    var chipBase = 'display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; font-size: 14px; font-weight: 700; ';
+    var look = { in: 'background: #E7F6EC; color: #166534;', extra: 'background: #FFF1E6; color: #9A3412;', unclear: 'background: #FEF7D7; color: #854D0E;', over: 'background: #F3E8FF; color: #6B21A8;' };
+    var stLook = {
+      pending: 'background: #EEF3FE; color: #1E3A8A;', free: 'background: #E7F6EC; color: #166534;', quoted: 'background: #FFF1E6; color: #9A3412;',
+      ask: 'background: #FEF7D7; color: #854D0E;', accepted: 'background: #DCFCE7; color: #14532D;', rejected: 'background: #EEF0F3; color: #3A3F4B;'
+    };
+    var stBase = 'align-self: flex-start; display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; box-sizing: border-box; border-radius: 8px; font-size: 14px; font-weight: 700; ';
+    var items = s.items.map(function (x) {
+      var h = parseFloat(String(x.hours).replace(',', '.')) || 0;
+      var amount = Math.round(h * rates[x.type]);
+      var inScope = x.kind === 'in';
+      var act = leader;
+      return {
+        project: x.project, request: x.request, quote: x.quote, reason: x.reason,
+        meta: t.sentBy + x.by + t.ago,
+        kind: x.kind, type: x.type, hours: x.hours, typeName: typeNames[x.type],
+        isIn: x.kind === 'in', isExtra: x.kind === 'extra', isUnclear: x.kind === 'unclear', isOver: x.kind === 'over',
+        kindLabel: t[x.kind], chipStyle: chipBase + look[x.kind],
+        kindId: 'k-' + x.id, typeId: 'w-' + x.id, hoursId: 'h-' + x.id,
+        moneyLabel: inScope ? t.moneyFree : t.moneyIfCharged,
+        money: inScope ? t.free0 : amount.toLocaleString('vi-VN') + 'đ',
+        statusLabel: t['st_' + x.status], statusStyle: stBase + stLook[x.status],
+        showPendingActions: act && x.status === 'pending',
+        showQuoteActions: act && x.status === 'quoted',
+        showDecided: x.status !== 'pending' && x.status !== 'quoted',
+        onKind: function (e) { self.update(x.id, { kind: e.target.value }); },
+        onType: function (e) { self.update(x.id, { type: e.target.value }); },
+        onHours: function (e) { self.update(x.id, { hours: e.target.value }); },
+        doQuote: function () { self.update(x.id, { status: 'quoted' }); },
+        doFree: function () { self.update(x.id, { status: 'free' }); },
+        doAsk: function () { self.update(x.id, { status: 'ask' }); },
+        doAccept: function () { self.update(x.id, { status: 'accepted' }); },
+        doReject: function () { self.update(x.id, { status: 'rejected' }); },
+        doUndo: function () { self.update(x.id, { status: 'pending' }); }
+      };
+    });
+    return {
+      t: t, lang: s.lang, role: s.role,
+      onLang: function (l) { self.setLang(l); },
+      onRole: function (r) { self.setRole(r); },
+      intro: leader ? t.introLeader : t.introMember,
+      isMember: !leader, canEdit: leader, readOnly: !leader,
+      items: items
+    };
+  }
+}
+</script>
+</body>
+</html>

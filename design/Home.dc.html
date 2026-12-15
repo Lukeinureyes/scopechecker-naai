@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Danh sách dự án</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#1D4ED8}a:hover{color:#1E40AF}
+input:focus,button:focus-visible,a:focus-visible{outline:3px solid #93B4F5;outline-offset:1px}
+.card:hover{border-color:#9DB4F0}
+</style>
+</helmet>
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #16181D; background: #F6F7F9; min-height: 960px">
+<dc-import name="TopBar" lang="{{lang}}" role="{{role}}" active="home" on-lang="{{onLang}}" on-role="{{onRole}}" hint-size="100%,65px"></dc-import>
+<main style="max-width: 1232px; margin: 0 auto; padding: 32px 16px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.25">{{t.title}}</h1>
+<p style="margin: 6px 0 0; font-size: 16px; color: #5B6170">{{t.sub}}</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<sc-if value="{{isLeader}}" hint-placeholder-val="{{ true }}">
+<a href="Scope.dc.html" style="height: 52px; padding: 0 20px; border-radius: 12px; border: 1px solid #C9CED6; background: #FFFFFF; color: #16181D; font-size: 16px; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>{{t.newProject}}</a>
+</sc-if>
+<a href="Check.dc.html" style="height: 52px; padding: 0 24px; border-radius: 12px; background: #1D4ED8; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 14px rgba(29, 78, 216, 0.28)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path><path d="M9 12l2 2 4-4"></path></svg>{{t.check}}</a>
+</div>
+</div>
+
+<a href="Approvals.dc.html" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 16px 20px; border-radius: 12px; background: #FFF4EC; border: 1px solid #F6C9A6; color: #7C2D12; text-decoration: none">
+<span style="width: 40px; height: 40px; border-radius: 20px; background: #C2410C; color: #FFFFFF; font-weight: 700; font-size: 17px; display: flex; align-items: center; justify-content: center">4</span>
+<span style="flex: 1 1 320px; font-size: 16px; line-height: 1.5">{{bannerText}}</span>
+<span style="font-size: 16px; font-weight: 700; text-decoration: underline">{{t.viewNow}}</span>
+</a>
+
+<div role="tablist" aria-label="{{t.filterLabel}}" style="display: flex; gap: 8px; border-bottom: 1px solid #E3E6EB">
+<button type="button" role="tab" aria-selected="{{isActiveTab}}" onClick="{{showActive}}" style="{{tabActiveStyle}}">{{t.tabActive}} (4)</button>
+<button type="button" role="tab" aria-selected="{{isDoneTab}}" onClick="{{showDone}}" style="{{tabDoneStyle}}">{{t.tabDone}} (1)</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px">
+<sc-for list="{{projects}}" as="p" hint-placeholder-count="4">
+<a class="card" href="Project.dc.html" style="display: flex; flex-direction: column; gap: 14px; padding: 20px; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; color: #16181D; text-decoration: none; min-height: 168px; box-sizing: border-box">
+<div>
+<h2 style="margin: 0; font-size: 18px; line-height: 1.35">{{p.name}}</h2>
+<p style="margin: 4px 0 0; font-size: 15px; color: #5B6170">{{p.client}}</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="{{p.scopeStyle}}">{{p.scopeLabel}}</span>
+<span style="{{p.pendingStyle}}">{{p.pendingLabel}}</span>
+</div>
+<p style="margin: auto 0 0; font-size: 14px; color: #5B6170">{{p.updated}}</p>
+</a>
+</sc-for>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    var lang = 'vi', role = 'leader';
+    try { lang = localStorage.getItem('sc_lang') || 'vi'; role = localStorage.getItem('sc_role') || 'leader'; } catch (e) {}
+    this.state = { lang: lang, role: role, tab: 'active' };
+  }
+  setLang(l) { try { localStorage.setItem('sc_lang', l); } catch (e) {} this.setState({ lang: l }); }
+  setRole(r) { try { localStorage.setItem('sc_role', r); } catch (e) {} this.setState({ role: r }); }
+  renderVals() {
+    var T = {
+      vi: {
+        title: 'Dự án', sub: '4 dự án đang làm', newProject: 'Dự án mới', check: 'Kiểm tra tin nhắn',
+        bannerLeader: 'Có 4 yêu cầu của khách đang chờ bạn duyệt: làm miễn phí hay báo giá.',
+        bannerMember: 'Có 4 yêu cầu của khách đang chờ trưởng nhóm duyệt.',
+        viewNow: 'Xem ngay', filterLabel: 'Lọc dự án', tabActive: 'Đang làm', tabDone: 'Đã xong',
+        client: 'Khách: ', locked: 'Phạm vi: Đã chốt', draft: 'Phạm vi: Nháp',
+        pending: ' chờ duyệt', none: 'Không có yêu cầu chờ', updated: 'Cập nhật: '
+      },
+      en: {
+        title: 'Projects', sub: '4 active projects', newProject: 'New project', check: 'Check message',
+        bannerLeader: '4 client requests are waiting for your decision: do it free or send a quote.',
+        bannerMember: '4 client requests are waiting for the team lead to decide.',
+        viewNow: 'View now', filterLabel: 'Filter projects', tabActive: 'Active', tabDone: 'Done',
+        client: 'Client: ', locked: 'Scope: Locked', draft: 'Scope: Draft',
+        pending: ' pending', none: 'No pending requests', updated: 'Updated: '
+      }
+    };
+    var when = { vi: { today: 'hôm nay', yest: 'hôm qua', d3: '3 ngày trước', d20: '20 ngày trước' }, en: { today: 'today', yest: 'yesterday', d3: '3 days ago', d20: '20 days ago' } };
+    var s = this.state, self = this, t = T[s.lang] || T.vi, w = when[s.lang] || when.vi;
+    var chip = 'display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 15px; font-size: 14px; font-weight: 600; ';
+    var data = [
+      { name: 'Website quán cà phê Mộc', client: 'Anh Tuấn', locked: true, pending: 3, upd: 'today', done: false },
+      { name: 'Bộ nhận diện tiệm bánh Mây', client: 'Chị Hà', locked: true, pending: 1, upd: 'yest', done: false },
+      { name: 'Quảng cáo Facebook spa Lá', client: 'Chị Thảo', locked: false, pending: 0, upd: 'd3', done: false },
+      { name: 'Landing page khóa học Yoga An', client: 'Anh Phong', locked: true, pending: 0, upd: 'd3', done: false },
+      { name: 'Logo tiệm hoa Cúc', client: 'Chị Mai', locked: true, pending: 0, upd: 'd20', done: true }
+    ];
+    var projects = data.filter(function (p) { return s.tab === 'done' ? p.done : !p.done; }).map(function (p) {
+      return {
+        name: p.name, client: t.client + p.client,
+        scopeLabel: p.locked ? t.locked : t.draft,
+        scopeStyle: chip + (p.locked ? 'background: #E7F6EC; color: #166534;' : 'background: #EEF0F3; color: #3A3F4B; border: 1px dashed #8A919E;'),
+        pendingLabel: p.pending > 0 ? p.pending + t.pending : t.none,
+        pendingStyle: chip + (p.pending > 0 ? 'background: #FFF1E6; color: #9A3412;' : 'background: transparent; color: #5B6170; padding: 0;'),
+        updated: t.updated + w[p.upd]
+      };
+    });
+    var tab = 'min-height: 44px; padding: 0 16px; border: 0; background: transparent; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: -1px; ';
+    var leader = s.role === 'leader';
+    return {
+      t: t, lang: s.lang, role: s.role,
+      onLang: function (l) { self.setLang(l); },
+      onRole: function (r) { self.setRole(r); },
+      isLeader: leader,
+      bannerText: leader ? t.bannerLeader : t.bannerMember,
+      isActiveTab: s.tab === 'active', isDoneTab: s.tab === 'done',
+      tabActiveStyle: tab + (s.tab === 'active' ? 'color: #1D4ED8; border-bottom: 3px solid #1D4ED8;' : 'color: #5B6170; border-bottom: 3px solid transparent;'),
+      tabDoneStyle: tab + (s.tab === 'done' ? 'color: #1D4ED8; border-bottom: 3px solid #1D4ED8;' : 'color: #5B6170; border-bottom: 3px solid transparent;'),
+      showActive: function () { self.setState({ tab: 'active' }); },
+      showDone: function () { self.setState({ tab: 'done' }); },
+      projects: projects
+    };
+  }
+}
+</script>
+</body>
+</html>

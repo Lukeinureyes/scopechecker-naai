@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Pipeline trên điện thoại</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#1D4ED8}
+select:focus,button:focus-visible,a:focus-visible{outline:3px solid #93B4F5;outline-offset:1px}
+.noscroll::-webkit-scrollbar{display:none}
+.pill{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+.pill span{transition:background-color .2s ease,color .2s ease}
+.dot{transition:width .25s ease,background-color .25s ease}
+@media (prefers-reduced-motion: reduce){.pill,.pill span,.dot{transition:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; overflow: hidden; box-sizing: border-box; font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #16181D; background: #F6F7F9; display: flex; flex-direction: column">
+
+<header style="flex: 0 0 auto; background: #FFFFFF; border-bottom: 1px solid #E3E6EB; padding: 6px 12px; display: flex; flex-direction: column; gap: 2px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<a href="Home.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 4px; color: #16181D; font-size: 16px; font-weight: 700; text-decoration: none">
+<span style="width: 28px; height: 28px; border-radius: 7px; background: #1D4ED8; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5v16h3"></path><path d="M16 4h3v16h-3"></path><path d="M9 12l2 2 4-4"></path></svg></span>
+Scope Checker</a>
+<div role="group" aria-label="{{t.langLabel}}" style="display: flex; padding: 3px; border: 1px solid #C9CED6; border-radius: 10px; gap: 2px">
+<button type="button" aria-pressed="{{isVi}}" onClick="{{setVi}}" style="{{viStyle}}">VI</button>
+<button type="button" aria-pressed="{{isEn}}" onClick="{{setEn}}" style="{{enStyle}}">EN</button>
+</div>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px">
+<span style="font-size: 14px; color: #3A3F4B"><span style="font-weight: 600; color: #16181D">{{userName}}</span> · {{roleLabel}}</span>
+<a href="Main.dc.html" style="min-height: 36px; display: inline-flex; align-items: center; color: #3A3F4B; font-size: 14px; font-weight: 600">{{t.logout}}</a>
+</div>
+</header>
+
+<sc-if value="{{isBoard}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column">
+<div style="flex: 0 0 auto; padding: 12px 16px 0; display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-size: 22px; line-height: 1.3">{{t.title}}</h1>
+<div class="noscroll" role="tablist" aria-label="{{t.columnsLabel}}" ref="{{tabsRef}}" style="display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 2px">
+<sc-for list="{{tabs}}" as="tb" hint-placeholder-count="5">
+<button class="pill" type="button" role="tab" aria-selected="{{tb.on}}" ref="{{tb.ref}}" onClick="{{tb.go}}" style="{{tb.style}}">{{tb.name}} <span style="{{tb.countStyle}}">{{tb.count}}</span></button>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<button type="button" aria-label="{{t.prevCol}}" onClick="{{prevCol}}" disabled="{{atFirst}}" style="{{prevStyle}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+<div style="display: flex; gap: 6px" aria-hidden="true">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="5"><span class="dot" style="{{d.style}}"></span></sc-for>
+</div>
+<span style="font-size: 13px; color: #5B6170">{{t.swipeHint}}</span>
+</div>
+<button type="button" aria-label="{{t.nextCol}}" onClick="{{nextCol}}" disabled="{{atLast}}" style="{{nextStyle}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+</div>
+
+<div class="noscroll" ref="{{swipeRef}}" onScroll="{{onSwipe}}" style="flex: 1 1 auto; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain">
+<sc-for list="{{columns}}" as="col" hint-placeholder-count="5">
+<section aria-label="{{col.name}}" style="flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; padding: 12px 16px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: #FFFFFF; border-top: 4px solid {{col.accent}}">
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<h2 style="margin: 0; font-size: 18px">{{col.name}}</h2>
+<span style="font-size: 15px; font-weight: 700">{{col.count}}</span>
+</span>
+<span style="font-size: 14px; color: #3A3F4B">{{col.total}}</span>
+</div>
+<sc-for list="{{col.cards}}" as="c" hint-placeholder-count="3">
+<button type="button" onClick="{{c.open}}" style="width: 100%; text-align: left; display: flex; flex-direction: column; gap: 8px; padding: 14px; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; color: #16181D; font-family: inherit; cursor: pointer">
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%">
+<span style="{{c.chipStyle}}">{{c.label}}</span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</span>
+<span style="font-size: 16px; font-weight: 600; line-height: 1.4">{{c.request}}</span>
+<span style="font-size: 14px; color: #5B6170">{{c.project}}</span>
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%">
+<span style="font-size: 16px; font-weight: 700">{{c.money}}</span>
+<sc-if value="{{c.hasOutcome}}" hint-placeholder-val="{{ false }}"><span style="{{c.outcomeStyle}}">{{c.outcome}}</span></sc-if>
+</span>
+</button>
+</sc-for>
+<sc-if value="{{col.isEmpty}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 24px 8px; text-align: center; font-size: 15px; color: #5B6170">{{t.empty}}</p>
+</sc-if>
+</section>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column">
+<div style="flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px; background: #FFFFFF; border-bottom: 1px solid #E3E6EB">
+<button type="button" onClick="{{goBoard}}" style="min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; border: 0; background: transparent; color: #1D4ED8; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>{{t.backBoard}}</button>
+<span style="padding-right: 8px; font-size: 14px; color: #3A3F4B">{{d.position}}</span>
+</div>
+
+<div style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<span style="{{d.chipStyle}}">{{d.label}}</span>
+<span style="{{d.statusStyle}}">{{d.status}}</span>
+</div>
+<div>
+<p style="margin: 0; font-size: 14px; color: #5B6170">{{d.project}} · {{d.sentBy}}</p>
+<h1 style="margin: 4px 0 0; font-size: 21px; line-height: 1.35">{{d.request}}</h1>
+</div>
+<blockquote style="margin: 0; padding: 12px 14px; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; font-size: 15px; line-height: 1.5; color: #3A3F4B">“{{d.quote}}”</blockquote>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; font-weight: 600; color: #5B6170; text-transform: uppercase; letter-spacing: 0.04em">{{t.aiReason}}</span>
+<p style="margin: 0; font-size: 15px; line-height: 1.55">{{d.reason}}</p>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="m-kind" style="font-size: 14px; font-weight: 600">{{t.label}}</label>
+<select id="m-kind" value="{{d.kind}}" onChange="{{d.onKind}}" style="height: 48px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 10px; font-family: inherit; font-size: 16px; background: #FFFFFF; color: #16181D">
+<option value="in">{{t.k_in}}</option><option value="extra">{{t.k_extra}}</option><option value="unclear">{{t.k_unclear}}</option><option value="over">{{t.k_over}}</option>
+</select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="m-type" style="font-size: 14px; font-weight: 600">{{t.workType}}</label>
+<select id="m-type" value="{{d.type}}" onChange="{{d.onType}}" style="height: 48px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 10px; font-family: inherit; font-size: 16px; background: #FFFFFF; color: #16181D">
+<option value="design">Thiết kế</option><option value="web">Lập trình web</option><option value="content">Viết nội dung</option>
+</select>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span id="m-hours" style="font-size: 14px; font-weight: 600">{{t.hours}}</span>
+<div role="group" aria-labelledby="m-hours" style="display: flex; align-items: center; gap: 8px">
+<button type="button" aria-label="{{t.less}}" onClick="{{d.minus}}" style="width: 44px; height: 44px; border: 1px solid #C9CED6; border-radius: 10px; background: #FFFFFF; color: #16181D; font-family: inherit; font-size: 22px; font-weight: 600; cursor: pointer">−</button>
+<span style="min-width: 56px; text-align: center; font-size: 18px; font-weight: 700">{{d.hoursText}}</span>
+<button type="button" aria-label="{{t.more}}" onClick="{{d.plus}}" style="width: 44px; height: 44px; border: 1px solid #C9CED6; border-radius: 10px; background: #FFFFFF; color: #16181D; font-family: inherit; font-size: 22px; font-weight: 600; cursor: pointer">+</button>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{readOnly}}" hint-placeholder-val="{{ false }}">
+<dl style="margin: 0; display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 8px 12px; font-size: 15px">
+<dt style="color: #5B6170">{{t.workType}}</dt><dd style="margin: 0; font-weight: 500">{{d.typeName}}</dd>
+<dt style="color: #5B6170">{{t.hours}}</dt><dd style="margin: 0; font-weight: 500">{{d.hoursText}}</dd>
+</dl>
+</sc-if>
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid #EEF0F3">
+<span style="font-size: 14px; color: #5B6170">{{d.moneyLabel}}</span>
+<span style="font-size: 22px; font-weight: 700">{{d.money}}</span>
+</div>
+</div>
+<sc-if value="{{d.hasToast}}" hint-placeholder-val="{{ false }}">
+<p role="status" style="margin: 0; padding: 10px 14px; border-radius: 10px; background: #E7F6EC; color: #14532D; font-size: 15px; font-weight: 600">{{d.toast}}</p>
+</sc-if>
+<sc-if value="{{readOnly}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 12px 14px; border-radius: 10px; background: #EEF3FE; color: #1E3A8A; font-size: 15px; line-height: 1.5">{{t.memberNote}}</p>
+</sc-if>
+</div>
+
+<sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 0 0 auto; padding: 12px 16px 14px; background: #FFFFFF; border-top: 1px solid #E3E6EB; display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{d.showDecide}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<button type="button" onClick="{{d.doQuote}}" style="height: 50px; border: 0; border-radius: 12px; background: #1D4ED8; color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer">{{t.quoted}}</button>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button type="button" onClick="{{d.doFree}}" style="min-height: 48px; padding: 4px 8px; border: 1px solid #86C59A; border-radius: 12px; background: #FFFFFF; color: #166534; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{t.free}}</button>
+<sc-if value="{{d.canAsk}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{d.doAsk}}" style="min-height: 48px; padding: 4px 8px; border: 1px solid #C9CED6; border-radius: 12px; background: #FFFFFF; color: #16181D; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{t.ask}}</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{d.showClient}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button type="button" onClick="{{d.doAccept}}" style="height: 50px; border: 0; border-radius: 12px; background: #166534; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer">{{t.accept}}</button>
+<button type="button" onClick="{{d.doReject}}" style="height: 50px; border: 1px solid #C9CED6; border-radius: 12px; background: #FFFFFF; color: #16181D; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{t.reject}}</button>
+</div>
+</sc-if>
+<sc-if value="{{d.showDone}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{d.hasNext}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{d.goNext}}" style="height: 50px; border: 0; border-radius: 12px; background: #1D4ED8; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer">{{t.nextPending}}</button>
+</sc-if>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 14px; color: #5B6170">{{t.decidedBy}}</span>
+<button type="button" onClick="{{d.doUndo}}" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: #1D4ED8; font-family: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; cursor: pointer">{{t.undo}}</button>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":null},"startId":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    var lang = 'vi', role = 'leader';
+    try { lang = localStorage.getItem('sc_lang') || 'vi'; role = localStorage.getItem('sc_role') || 'leader'; } catch (e) {}
+    this.pillEls = [];
+    this.lastCol = 0;
+    this.lastView = props && props.start === 'detail' ? 'detail' : 'board';
+    this.state = {
+      lang: lang, role: role, col: 0, toast: '',
+      view: props && props.start === 'detail' ? 'detail' : 'board',
+      current: (props && props.startId) || 'a1',
+      items: [
+        { id: 'a1', p: 'Website quán cà phê Mộc', by: 'Minh Quân', kind: 'over', type: 'design', h: 2, st: 'pending', request: 'Đổi màu logo sang xanh rêu', quote: 'Em ơi, đổi giúp chị màu logo sang xanh rêu nhé.', reason: 'Hạng mục Logo cho 2 lần sửa miễn phí và đã dùng hết 2/2. Lần sửa này cần báo giá.' },
+        { id: 'a2', p: 'Website quán cà phê Mộc', by: 'Minh Quân', kind: 'extra', type: 'web', h: 6, st: 'pending', request: 'Thêm trang Tuyển dụng', quote: 'Thêm cho chị trang Tuyển dụng…', reason: 'Phạm vi đã chốt gồm 5 trang: Trang chủ, Thực đơn, Giới thiệu, Tin tức, Liên hệ. Trang Tuyển dụng không có trong danh sách.' },
+        { id: 'a3', p: 'Website quán cà phê Mộc', by: 'Minh Quân', kind: 'unclear', type: 'design', h: 3, st: 'pending', request: 'Làm banner Facebook cho ngày khai trương', quote: '…với làm luôn mấy cái banner Facebook cho ngày khai trương nha.', reason: 'Hạng mục “Hỗ trợ truyền thông khai trương” chỉ ghi 1 bài đăng Fanpage, không nói rõ có thiết kế banner. Nên hỏi lại khách trước khi làm.' },
+        { id: 'a4', p: 'Bộ nhận diện tiệm bánh Mây', by: 'Hải Yến', kind: 'extra', type: 'design', h: 3, st: 'pending', request: 'Thiết kế thêm mẫu túi giấy đựng bánh', quote: 'Bên em làm giúp chị luôn mẫu túi giấy in logo nhé, để kịp đặt in tuần sau.', reason: 'Phạm vi đã chốt gồm logo, danh thiếp và tem dán hộp bánh. Túi giấy không có trong danh sách.' },
+        { id: 'b1', p: 'Landing page khóa học Yoga An', by: 'Hải Yến', kind: 'unclear', type: 'content', h: 2, st: 'ask', request: 'Thêm phần cảm nhận của học viên', quote: 'Em thêm giúp anh mấy câu cảm nhận của học viên vào trang nhé.', reason: 'Phạm vi có mục “Nội dung giới thiệu khóa học” nhưng không nói có phần cảm nhận học viên, cũng không rõ ai viết. Cần hỏi lại khách.' },
+        { id: 'c1', p: 'Bộ nhận diện tiệm bánh Mây', by: 'Hải Yến', kind: 'extra', type: 'design', h: 4, st: 'quoted', request: 'Thiết kế thêm thẻ tích điểm', quote: 'Làm thêm giúp chị cái thẻ tích điểm cho khách quen nha.', reason: 'Phạm vi gồm logo, danh thiếp và tem dán hộp bánh. Thẻ tích điểm không có trong danh sách.' },
+        { id: 'c2', p: 'Landing page khóa học Yoga An', by: 'Minh Quân', kind: 'extra', type: 'web', h: 3, st: 'quoted', request: 'Gắn form đăng ký vào Google Sheets', quote: 'Form đăng ký cho anh đổ về Google Sheets được không em?', reason: 'Phạm vi chỉ có form gửi về email. Kết nối Google Sheets là việc thêm.' },
+        { id: 'd1', p: 'Website quán cà phê Mộc', by: 'Minh Quân', kind: 'extra', type: 'web', h: 16, st: 'accepted', request: 'Thêm chức năng đặt bàn online', quote: 'Thêm chức năng đặt bàn online được không em?', reason: 'Đặt bàn online không có trong phạm vi website 5 trang.' },
+        { id: 'e1', p: 'Website quán cà phê Mộc', by: 'Minh Quân', kind: 'in', type: 'web', h: 0.5, st: 'free', request: 'Sửa giờ mở cửa trên trang chủ', quote: 'Trang chủ sửa giờ mở cửa thành 7h–22h.', reason: 'Thuộc hạng mục Website 5 trang, còn lượt sửa miễn phí.' },
+        { id: 'e2', p: 'Website quán cà phê Mộc', by: 'Minh Quân', kind: 'in', type: 'design', h: 1, st: 'free', request: 'Thử thêm bản logo màu nâu', quote: 'Logo cho chị thử thêm bản màu nâu nhé.', reason: 'Lần sửa logo thứ 2/2, còn trong lượt miễn phí.' },
+        { id: 'e3', p: 'Website quán cà phê Mộc', by: 'Minh Quân', kind: 'extra', type: 'web', h: 12, st: 'rejected', request: 'Làm thêm bản tiếng Anh cho website', quote: 'Làm thêm bản tiếng Anh cho web nha.', reason: 'Phạm vi chỉ có bản tiếng Việt.' }
+      ]
+    };
+  }
+  componentDidUpdate() {
+    // the runtime calls this without the previous state, so remember it here
+    var view = this.state.view, col = this.state.col;
+    if (view === 'board' && (this.lastView !== 'board' || this.pendingScroll)) {
+      this.pendingScroll = false;
+      if (this.swipeEl) this.swipeEl.scrollLeft = col * this.swipeEl.clientWidth;
+    }
+    if (this.lastCol !== col) this.revealTab();
+    this.lastView = view; this.lastCol = col;
+  }
+  motion() {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'; } catch (e) { return 'smooth'; }
+  }
+  revealTab() {
+    var row = this.tabsEl, pill = this.pillEls[this.state.col];
+    if (!row || !pill) return;
+    var r = row.getBoundingClientRect(), p = pill.getBoundingClientRect();
+    if (p.left >= r.left + 16 && p.right <= r.right - 16) return;
+    row.scrollBy({ left: (p.left + p.width / 2) - (r.left + r.width / 2), behavior: this.motion() });
+  }
+  goCol(i) {
+    var n = 5; i = Math.max(0, Math.min(n - 1, i));
+    var el = this.swipeEl;
+    if (el) {
+      this.targetCol = i;
+      this.lockUntil = Date.now() + 800;
+      el.scrollTo({ left: i * el.clientWidth, behavior: this.motion() });
+    }
+    if (i !== this.state.col) this.setState({ col: i });
+  }
+  handleSwipe(el) {
+    if (!el || !el.clientWidth) return;
+    if (this.lockUntil && Date.now() < this.lockUntil) {
+      if (Math.abs(el.scrollLeft - this.targetCol * el.clientWidth) < 2) this.lockUntil = 0;
+      return;
+    }
+    this.lockUntil = 0;
+    if (this.raf) return;
+    var self = this;
+    this.raf = window.requestAnimationFrame(function () {
+      self.raf = 0;
+      var i = Math.round(el.scrollLeft / el.clientWidth);
+      if (i !== self.state.col) self.setState({ col: i });
+    });
+  }
+  setLang(l) { try { localStorage.setItem('sc_lang', l); } catch (e) {} this.setState({ lang: l }); }
+  update(id, patch) { this.setState({ items: this.state.items.map(function (x) { return x.id === id ? Object.assign({}, x, patch) : x; }) }); }
+  renderVals() {
+    var T = {
+      vi: {
+        langLabel: 'Ngôn ngữ', logout: 'Đăng xuất', leader: 'Trưởng nhóm', member: 'Thành viên',
+        title: 'Pipeline yêu cầu', columnsLabel: 'Các cột pipeline', swipeHint: 'Vuốt ngang để sang cột khác', prevCol: 'Cột trước', nextCol: 'Cột sau',
+        c_pending: 'Chờ duyệt', c_ask: 'Hỏi lại khách', c_quoted: 'Đã báo giá', c_accepted: 'Khách đồng ý', c_closed: 'Đã đóng',
+        totalIfQuoted: 'Nếu báo giá: ', totalQuoted: 'Đang báo: ', totalAccepted: 'Sẽ thu thêm: ', closedNote: 'Làm miễn phí hoặc khách từ chối',
+        k_in: 'Trong phạm vi', k_extra: 'Phát sinh – cần báo giá', k_unclear: 'Mập mờ – hỏi lại khách', k_over: 'Vượt số lần sửa',
+        s_in: 'Trong phạm vi', s_extra: 'Phát sinh', s_unclear: 'Mập mờ', s_over: 'Vượt số lần sửa',
+        free0: 'Miễn phí', o_free: 'Làm miễn phí', o_rejected: 'Khách từ chối', empty: 'Chưa có yêu cầu nào trong cột này.',
+        backBoard: 'Pipeline', posPending: 'Chờ duyệt {i}/{n}', sentBy: 'gửi bởi ',
+        aiReason: 'Lý do AI đưa ra', label: 'Nhãn', workType: 'Loại việc', hours: 'Số giờ', less: 'Bớt nửa giờ', more: 'Thêm nửa giờ', hUnit: ' giờ',
+        moneyIfCharged: 'Thành tiền nếu tính phí', moneyFree: 'Trong phạm vi',
+        quoted: 'Đã báo giá', free: 'Làm miễn phí', ask: 'Cần hỏi lại khách', accept: 'Khách đồng ý', reject: 'Khách từ chối',
+        st_pending: 'Chờ duyệt', st_ask: 'Cần hỏi lại khách', st_quoted: 'Đã báo giá – chờ khách', st_accepted: 'Khách đồng ý', st_free: 'Làm miễn phí', st_rejected: 'Khách từ chối',
+        moved: 'Đã chuyển sang cột “{c}”.', nextPending: 'Yêu cầu chờ duyệt tiếp theo →', decidedBy: 'Ngọc Lan · vừa xong', undo: 'Hoàn tác',
+        memberNote: 'Bạn đang xem với vai Thành viên: chỉ xem được, trưởng nhóm sẽ quyết định.'
+      },
+      en: {
+        langLabel: 'Language', logout: 'Log out', leader: 'Team lead', member: 'Member',
+        title: 'Request pipeline', columnsLabel: 'Pipeline columns', swipeHint: 'Swipe sideways for other columns', prevCol: 'Previous column', nextCol: 'Next column',
+        c_pending: 'Pending', c_ask: 'Ask client', c_quoted: 'Quoted', c_accepted: 'Accepted', c_closed: 'Closed',
+        totalIfQuoted: 'If quoted: ', totalQuoted: 'Quoted: ', totalAccepted: 'Extra income: ', closedNote: 'Done free or declined by the client',
+        k_in: 'In scope', k_extra: 'Extra – needs a quote', k_unclear: 'Unclear – ask the client', k_over: 'Over revision limit',
+        s_in: 'In scope', s_extra: 'Extra', s_unclear: 'Unclear', s_over: 'Over revision limit',
+        free0: 'Free', o_free: 'Done free', o_rejected: 'Declined', empty: 'No requests in this column yet.',
+        backBoard: 'Pipeline', posPending: 'Pending {i}/{n}', sentBy: 'sent by ',
+        aiReason: 'AI’s reason', label: 'Label', workType: 'Work type', hours: 'Hours', less: 'Half an hour less', more: 'Half an hour more', hUnit: ' h',
+        moneyIfCharged: 'Amount if charged', moneyFree: 'In scope',
+        quoted: 'Quote sent', free: 'Do it free', ask: 'Ask the client', accept: 'Client accepted', reject: 'Client declined',
+        st_pending: 'Pending approval', st_ask: 'Ask the client', st_quoted: 'Quoted – waiting for client', st_accepted: 'Client accepted', st_free: 'Done free', st_rejected: 'Client declined',
+        moved: 'Moved to “{c}”.', nextPending: 'Next pending request →', decidedBy: 'Ngọc Lan · just now', undo: 'Undo',
+        memberNote: 'You are viewing as a Member: view only. The team lead makes the decision.'
+      }
+    };
+    var rates = { design: 300000, web: 400000, content: 200000 };
+    var typeNames = { design: 'Thiết kế', web: 'Lập trình web', content: 'Viết nội dung' };
+    var s = this.state, self = this, t = T[s.lang] || T.vi;
+    var leader = s.role === 'leader';
+    function vnd(n) { return Math.round(n).toLocaleString('vi-VN') + 'đ'; }
+    function hrs(h) { return String(h).replace('.', ',') + t.hUnit; }
+    function amountOf(d) { return d.kind === 'in' ? 0 : d.h * rates[d.type]; }
+    var colDefs = [
+      { id: 'pending', accent: '#1D4ED8', sts: ['pending'], totalKey: 'totalIfQuoted' },
+      { id: 'ask', accent: '#CA8A04', sts: ['ask'], totalKey: 'totalIfQuoted' },
+      { id: 'quoted', accent: '#C2410C', sts: ['quoted'], totalKey: 'totalQuoted' },
+      { id: 'accepted', accent: '#15803D', sts: ['accepted'], totalKey: 'totalAccepted' },
+      { id: 'closed', accent: '#6B7280', sts: ['free', 'rejected'], totalKey: null }
+    ];
+    function colOf(st) { for (var i = 0; i < colDefs.length; i++) if (colDefs[i].sts.indexOf(st) >= 0) return i; return 0; }
+    var look = { in: 'background: #E7F6EC; color: #166534;', extra: 'background: #FFF1E6; color: #9A3412;', unclear: 'background: #FEF7D7; color: #854D0E;', over: 'background: #F3E8FF; color: #6B21A8;' };
+    var chip = 'display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 13px; font-size: 13px; font-weight: 700; ';
+    var oBase = 'display: inline-flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 6px; font-size: 13px; font-weight: 700; ';
+    var stLook = { pending: 'background: #EEF3FE; color: #1E3A8A;', ask: 'background: #FEF7D7; color: #854D0E;', quoted: 'background: #FFF1E6; color: #9A3412;', accepted: 'background: #DCFCE7; color: #14532D;', free: 'background: #E7F6EC; color: #166534;', rejected: 'background: #EEF0F3; color: #3A3F4B;' };
+
+    var columns = colDefs.map(function (c) {
+      var items = s.items.filter(function (d) { return c.sts.indexOf(d.st) >= 0; });
+      var total = 0;
+      var cards = items.map(function (d) {
+        var a = amountOf(d);
+        if (d.st !== 'free' && d.st !== 'rejected') total += a;
+        return {
+          label: t['s_' + d.kind], chipStyle: chip + look[d.kind], request: d.request, project: d.p,
+          money: a ? vnd(a) : t.free0,
+          hasOutcome: d.st === 'free' || d.st === 'rejected',
+          outcome: d.st === 'free' ? t.o_free : t.o_rejected,
+          outcomeStyle: oBase + (d.st === 'free' ? 'background: #E7F6EC; color: #166534;' : 'background: #EEF0F3; color: #3A3F4B;'),
+          open: function () { self.setState({ view: 'detail', current: d.id, toast: '' }); }
+        };
+      });
+      return { name: t['c_' + c.id], count: String(items.length), accent: c.accent, cards: cards, isEmpty: items.length === 0,
+        total: c.totalKey ? t[c.totalKey] + vnd(total) : t.closedNote };
+    });
+
+    var pill = 'flex: 0 0 auto; min-height: 40px; padding: 0 12px; border-radius: 20px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; ';
+    var tabs = columns.map(function (c, i) {
+      var on = i === s.col;
+      return {
+        name: c.name, count: c.count, on: on,
+        ref: function (el) { self.pillEls[i] = el; },
+        go: function () { self.goCol(i); },
+        style: pill + (on ? 'background: #16181D; color: #FFFFFF; border: 1px solid #16181D;' : 'background: #FFFFFF; color: #16181D; border: 1px solid #C9CED6;'),
+        countStyle: 'min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; ' + (on ? 'background: #FFFFFF; color: #16181D;' : 'background: #EEF0F3; color: #16181D;')
+      };
+    });
+    var dots = columns.map(function (c, i) {
+      return { style: 'display: block; height: 8px; border-radius: 4px; ' + (i === s.col ? 'width: 22px; background: #1D4ED8;' : 'width: 8px; background: #C9CED6;') };
+    });
+    var arrow = 'width: 44px; height: 44px; border-radius: 22px; border: 1px solid #C9CED6; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; ';
+
+    var cur = s.items.filter(function (x) { return x.id === s.current; })[0] || s.items[0];
+    var pendings = s.items.filter(function (x) { return x.st === 'pending'; });
+    var pIdx = pendings.map(function (x) { return x.id; }).indexOf(cur.id);
+    var nextP = pendings.filter(function (x) { return x.id !== cur.id; })[0];
+    var amt = amountOf(cur);
+    function decide(st) {
+      var c = colDefs[colOf(st)];
+      self.update(cur.id, { st: st });
+      self.setState({ toast: t.moved.replace('{c}', t['c_' + c.id]), col: colOf(st) });
+    }
+    var d = {
+      project: cur.p, sentBy: t.sentBy + cur.by, request: cur.request, quote: cur.quote, reason: cur.reason,
+      label: t['k_' + cur.kind], chipStyle: chip + look[cur.kind],
+      status: t['st_' + cur.st], statusStyle: oBase + stLook[cur.st],
+      position: pIdx >= 0 ? t.posPending.replace('{i}', String(pIdx + 1)).replace('{n}', String(pendings.length)) : t['st_' + cur.st],
+      kind: cur.kind, type: cur.type, typeName: typeNames[cur.type], hoursText: hrs(cur.h),
+      moneyLabel: cur.kind === 'in' ? t.moneyFree : t.moneyIfCharged, money: amt ? vnd(amt) : t.free0,
+      onKind: function (e) { self.update(cur.id, { kind: e.target.value }); },
+      onType: function (e) { self.update(cur.id, { type: e.target.value }); },
+      minus: function () { self.update(cur.id, { h: Math.max(0, cur.h - 0.5) }); },
+      plus: function () { self.update(cur.id, { h: cur.h + 0.5 }); },
+      showDecide: cur.st === 'pending' || cur.st === 'ask', canAsk: cur.st === 'pending',
+      showClient: cur.st === 'quoted',
+      showDone: cur.st === 'accepted' || cur.st === 'free' || cur.st === 'rejected',
+      doQuote: function () { decide('quoted'); }, doFree: function () { decide('free'); }, doAsk: function () { decide('ask'); },
+      doAccept: function () { decide('accepted'); }, doReject: function () { decide('rejected'); },
+      doUndo: function () { self.update(cur.id, { st: 'pending' }); self.setState({ toast: '', col: 0 }); },
+      hasNext: !!nextP, goNext: function () { if (nextP) self.setState({ current: nextP.id, toast: '' }); },
+      hasToast: !!s.toast, toast: s.toast
+    };
+
+    var seg = 'min-height: 36px; min-width: 44px; padding: 0 10px; border: 0; border-radius: 7px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; ';
+    var on = 'background: #16181D; color: #FFFFFF;', off = 'background: transparent; color: #16181D;';
+    return {
+      t: t,
+      isVi: s.lang === 'vi', isEn: s.lang === 'en',
+      viStyle: seg + (s.lang === 'vi' ? on : off), enStyle: seg + (s.lang === 'en' ? on : off),
+      setVi: function () { self.setLang('vi'); }, setEn: function () { self.setLang('en'); },
+      userName: leader ? 'Ngọc Lan' : 'Minh Quân', roleLabel: leader ? t.leader : t.member,
+      canEdit: leader, readOnly: !leader,
+      isBoard: s.view === 'board', isDetail: s.view === 'detail',
+      tabs: tabs, dots: dots, columns: columns,
+      tabsRef: function (el) { self.tabsEl = el; },
+      swipeRef: function (el) { self.swipeEl = el; },
+      onSwipe: function (e) { self.handleSwipe(e.currentTarget); },
+      atFirst: s.col === 0, atLast: s.col === columns.length - 1,
+      prevStyle: arrow + (s.col === 0 ? 'color: #C9CED6; cursor: default;' : 'color: #16181D;'),
+      nextStyle: arrow + (s.col === columns.length - 1 ? 'color: #C9CED6; cursor: default;' : 'color: #16181D;'),
+      prevCol: function () { self.goCol(s.col - 1); },
+      nextCol: function () { self.goCol(s.col + 1); },
+      goBoard: function () { self.pendingScroll = true; self.setState({ view: 'board', toast: '', col: colOf(cur.st) }); },
+      d: d
+    };
+  }
+}
+</script>
+</body>
+</html>

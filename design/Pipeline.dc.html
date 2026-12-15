@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Pipeline yêu cầu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#1D4ED8}a:hover{color:#1E40AF}
+select:focus,button:focus-visible,a:focus-visible{outline:3px solid #93B4F5;outline-offset:1px}
+.pcard:hover{border-color:#9DB4F0}
+</style>
+</helmet>
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #16181D; background: #F6F7F9; min-height: 1120px">
+<dc-import name="TopBar" lang="{{lang}}" role="{{role}}" active="pipeline" on-lang="{{onLang}}" on-role="{{onRole}}" hint-size="100%,114px"></dc-import>
+<main style="max-width: 1232px; margin: 0 auto; padding: 32px 16px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.25">{{t.title}}</h1>
+<p style="margin: 6px 0 0; font-size: 16px; line-height: 1.5; color: #5B6170">{{t.sub}}</p>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="pf" style="font-size: 14px; font-weight: 600">{{t.project}}</label>
+<select id="pf" value="{{projectFilter}}" onChange="{{onProject}}" style="height: 44px; min-width: 260px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 10px; font-family: inherit; font-size: 15px; background: #FFFFFF; color: #16181D">
+<option value="all">{{t.allProjects}}</option>
+<option value="Website quán cà phê Mộc">Website quán cà phê Mộc</option>
+<option value="Bộ nhận diện tiệm bánh Mây">Bộ nhận diện tiệm bánh Mây</option>
+<option value="Landing page khóa học Yoga An">Landing page khóa học Yoga An</option>
+</select>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<div style="padding: 10px 16px; border-radius: 12px; background: #FFF1E6; color: #7C2D12">
+<span style="display: block; font-size: 13px">{{t.waitingClient}}</span>
+<span style="display: block; font-size: 20px; font-weight: 700">{{quotedTotal}}</span>
+</div>
+<div style="padding: 10px 16px; border-radius: 12px; background: #DCFCE7; color: #14532D">
+<span style="display: block; font-size: 13px">{{t.willCharge}}</span>
+<span style="display: block; font-size: 20px; font-weight: 700">{{acceptedTotal}}</span>
+</div>
+</div>
+</div>
+
+<div style="overflow-x: auto; padding-bottom: 8px">
+<div style="display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 12px; min-width: 1150px; align-items: start">
+<sc-for list="{{columns}}" as="col" hint-placeholder-count="5">
+<section aria-label="{{col.name}}" style="background: #EEF0F3; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+<header style="display: flex; flex-direction: column; gap: 2px; padding: 4px 4px 6px; border-top: 4px solid {{col.accent}}; border-radius: 2px">
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px">
+<h2 style="margin: 0; font-size: 16px; line-height: 1.3">{{col.name}}</h2>
+<span style="min-width: 26px; height: 26px; padding: 0 8px; box-sizing: border-box; border-radius: 13px; background: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{col.count}}</span>
+</span>
+<span style="font-size: 13px; color: #3A3F4B">{{col.total}}</span>
+</header>
+<sc-for list="{{col.cards}}" as="c" hint-placeholder-count="2">
+<a class="pcard" href="{{c.href}}" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; color: #16181D; text-decoration: none">
+<span style="{{c.chipStyle}}">{{c.label}}</span>
+<span style="font-size: 15px; font-weight: 600; line-height: 1.4">{{c.request}}</span>
+<span style="font-size: 13px; color: #5B6170; line-height: 1.4">{{c.project}}</span>
+<span style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px">
+<span style="font-size: 15px; font-weight: 700">{{c.money}}</span>
+<sc-if value="{{c.hasOutcome}}" hint-placeholder-val="{{ false }}"><span style="{{c.outcomeStyle}}">{{c.outcome}}</span></sc-if>
+</span>
+</a>
+</sc-for>
+<sc-if value="{{col.isEmpty}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 16px 8px; text-align: center; font-size: 14px; color: #5B6170">{{t.empty}}</p>
+</sc-if>
+</section>
+</sc-for>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1120}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    var lang = 'vi', role = 'leader';
+    try { lang = localStorage.getItem('sc_lang') || 'vi'; role = localStorage.getItem('sc_role') || 'leader'; } catch (e) {}
+    this.state = { lang: lang, role: role, project: 'all' };
+  }
+  setLang(l) { try { localStorage.setItem('sc_lang', l); } catch (e) {} this.setState({ lang: l }); }
+  setRole(r) { try { localStorage.setItem('sc_role', r); } catch (e) {} this.setState({ role: r }); }
+  renderVals() {
+    var T = {
+      vi: {
+        title: 'Pipeline yêu cầu', sub: 'Theo dõi mọi yêu cầu của khách, từ lúc nhận đến lúc có kết quả. Bấm vào thẻ để xem chi tiết.',
+        project: 'Dự án', allProjects: 'Tất cả dự án', waitingClient: 'Đã báo giá, chờ khách trả lời', willCharge: 'Khách đã đồng ý trả thêm',
+        c_pending: 'Chờ duyệt', c_ask: 'Cần hỏi lại khách', c_quoted: 'Đã báo giá', c_accepted: 'Khách đồng ý', c_closed: 'Đã đóng',
+        totalIfQuoted: 'Nếu báo giá: ', totalQuoted: 'Đang báo: ', totalAccepted: 'Sẽ thu thêm: ', closedNote: 'Làm miễn phí hoặc khách từ chối',
+        in: 'Trong phạm vi', extra: 'Phát sinh', unclear: 'Mập mờ', over: 'Vượt số lần sửa',
+        free: 'Miễn phí', o_free: 'Làm miễn phí', o_rejected: 'Khách từ chối', empty: 'Chưa có yêu cầu nào'
+      },
+      en: {
+        title: 'Request pipeline', sub: 'Follow every client request from the moment it arrives until there is an outcome. Click a card for details.',
+        project: 'Project', allProjects: 'All projects', waitingClient: 'Quoted, waiting for the client', willCharge: 'Client agreed to pay extra',
+        c_pending: 'Pending approval', c_ask: 'Ask the client', c_quoted: 'Quote sent', c_accepted: 'Client accepted', c_closed: 'Closed',
+        totalIfQuoted: 'If quoted: ', totalQuoted: 'Quoted: ', totalAccepted: 'Extra income: ', closedNote: 'Done free or declined by the client',
+        in: 'In scope', extra: 'Extra', unclear: 'Unclear', over: 'Over revision limit',
+        free: 'Free', o_free: 'Done free', o_rejected: 'Client declined', empty: 'No requests yet'
+      }
+    };
+    var rates = { design: 300000, web: 400000, content: 200000 };
+    var data = [
+      { id: 'a1', p: 'Website quán cà phê Mộc', kind: 'over', type: 'design', h: 2, st: 'pending', request: 'Đổi màu logo sang xanh rêu' },
+      { id: 'a2', p: 'Website quán cà phê Mộc', kind: 'extra', type: 'web', h: 6, st: 'pending', request: 'Thêm trang Tuyển dụng' },
+      { id: 'a3', p: 'Website quán cà phê Mộc', kind: 'unclear', type: 'design', h: 3, st: 'pending', request: 'Làm banner Facebook cho ngày khai trương' },
+      { id: 'a4', p: 'Bộ nhận diện tiệm bánh Mây', kind: 'extra', type: 'design', h: 3, st: 'pending', request: 'Thiết kế thêm mẫu túi giấy đựng bánh' },
+      { id: 'b1', p: 'Landing page khóa học Yoga An', kind: 'unclear', type: 'content', h: 2, st: 'ask', request: 'Thêm phần cảm nhận của học viên' },
+      { id: 'c1', p: 'Bộ nhận diện tiệm bánh Mây', kind: 'extra', type: 'design', h: 4, st: 'quoted', request: 'Thiết kế thêm thẻ tích điểm' },
+      { id: 'c2', p: 'Landing page khóa học Yoga An', kind: 'extra', type: 'web', h: 3, st: 'quoted', request: 'Gắn form đăng ký vào Google Sheets' },
+      { id: 'd1', p: 'Website quán cà phê Mộc', kind: 'extra', type: 'web', h: 16, st: 'accepted', request: 'Thêm chức năng đặt bàn online' },
+      { id: 'e1', p: 'Website quán cà phê Mộc', kind: 'in', type: 'web', h: 0.5, st: 'free', request: 'Sửa giờ mở cửa trên trang chủ' },
+      { id: 'e2', p: 'Website quán cà phê Mộc', kind: 'in', type: 'design', h: 1, st: 'free', request: 'Thử thêm bản logo màu nâu' },
+      { id: 'e3', p: 'Website quán cà phê Mộc', kind: 'extra', type: 'web', h: 12, st: 'rejected', request: 'Làm thêm bản tiếng Anh cho website' }
+    ];
+    var s = this.state, self = this, t = T[s.lang] || T.vi;
+    function vnd(n) { return Math.round(n).toLocaleString('vi-VN') + 'đ'; }
+    var look = { in: 'background: #E7F6EC; color: #166534;', extra: 'background: #FFF1E6; color: #9A3412;', unclear: 'background: #FEF7D7; color: #854D0E;', over: 'background: #F3E8FF; color: #6B21A8;' };
+    var chip = 'align-self: flex-start; display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px; font-size: 12px; font-weight: 700; ';
+    var oBase = 'display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 700; ';
+    var list = data.filter(function (d) { return s.project === 'all' || d.p === s.project; });
+    var colDefs = [
+      { id: 'pending', accent: '#1D4ED8', sts: ['pending'], totalKey: 'totalIfQuoted' },
+      { id: 'ask', accent: '#CA8A04', sts: ['ask'], totalKey: 'totalIfQuoted' },
+      { id: 'quoted', accent: '#C2410C', sts: ['quoted'], totalKey: 'totalQuoted' },
+      { id: 'accepted', accent: '#15803D', sts: ['accepted'], totalKey: 'totalAccepted' },
+      { id: 'closed', accent: '#6B7280', sts: ['free', 'rejected'], totalKey: null }
+    ];
+    var sums = { quoted: 0, accepted: 0 };
+    var columns = colDefs.map(function (c) {
+      var items = list.filter(function (d) { return c.sts.indexOf(d.st) >= 0; });
+      var total = 0;
+      var cards = items.map(function (d) {
+        var amount = d.kind === 'in' ? 0 : d.h * rates[d.type];
+        if (d.st !== 'free' && d.st !== 'rejected') total += amount;
+        return {
+          label: t[d.kind], chipStyle: chip + look[d.kind], request: d.request, project: d.p,
+          money: amount ? vnd(amount) : t.free,
+          href: d.st === 'pending' || d.st === 'ask' ? 'Approvals.dc.html' : 'Project.dc.html',
+          hasOutcome: d.st === 'free' || d.st === 'rejected',
+          outcome: d.st === 'free' ? t.o_free : t.o_rejected,
+          outcomeStyle: oBase + (d.st === 'free' ? 'background: #E7F6EC; color: #166534;' : 'background: #EEF0F3; color: #3A3F4B;')
+        };
+      });
+      if (sums[c.id] !== undefined) sums[c.id] = total;
+      return {
+        name: t['c_' + c.id], count: String(items.length), accent: c.accent, cards: cards, isEmpty: items.length === 0,
+        total: c.totalKey ? t[c.totalKey] + vnd(total) : t.closedNote
+      };
+    });
+    return {
+      t: t, lang: s.lang, role: s.role,
+      onLang: function (l) { self.setLang(l); },
+      onRole: function (r) { self.setRole(r); },
+      projectFilter: s.project,
+      onProject: function (e) { self.setState({ project: e.target.value }); },
+      columns: columns,
+      quotedTotal: vnd(sums.quoted), acceptedTotal: vnd(sums.accepted)
+    };
+  }
+}
+</script>
+</body>
+</html>

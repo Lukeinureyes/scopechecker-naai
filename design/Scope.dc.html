@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Soạn và chốt phạm vi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#1D4ED8}a:hover{color:#1E40AF}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid #93B4F5;outline-offset:1px}
+.sc{border-collapse:separate;border-spacing:0;overflow:clip}
+.sc tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #16181D; background: #F6F7F9; min-height: 1080px">
+<dc-import name="TopBar" lang="{{lang}}" role="{{role}}" active="home" on-lang="{{onLang}}" on-role="{{onRole}}" hint-size="100%,65px"></dc-import>
+<main style="max-width: 1232px; margin: 0 auto; padding: 24px 16px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<a href="Home.dc.html" style="align-self: flex-start; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; text-decoration: none">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>{{t.back}}</a>
+<div>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.25">{{t.title}}</h1>
+<p style="margin: 6px 0 0; font-size: 16px; color: #5B6170">Quảng cáo Facebook spa Lá · {{t.client}}Chị Thảo</p>
+</div>
+
+<sc-if value="{{isMember}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 16px 18px; border-radius: 12px; background: #EEF3FE; color: #1E3A8A; font-size: 16px; line-height: 1.5">{{t.memberNote}}</p>
+</sc-if>
+
+<sc-if value="{{isLeader}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<ol aria-label="{{t.stepsLabel}}" style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 24px">
+<sc-for list="{{steps}}" as="st" hint-placeholder-count="3">
+<li style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; color: {{st.color}}">
+<span style="{{st.dotStyle}}">{{st.num}}</span>{{st.label}}</li>
+</sc-for>
+</ol>
+
+<sc-if value="{{isPaste}}" hint-placeholder-val="{{ true }}">
+<section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="pn" style="font-size: 15px; font-weight: 600">{{t.projectName}}</label>
+<input id="pn" defaultValue="Quảng cáo Facebook spa Lá" style="height: 48px; padding: 0 14px; border: 1px solid #C9CED6; border-radius: 10px; font-family: inherit; font-size: 16px; box-sizing: border-box; width: 100%">
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="cn" style="font-size: 15px; font-weight: 600">{{t.clientName}}</label>
+<input id="cn" defaultValue="Chị Thảo" style="height: 48px; padding: 0 14px; border: 1px solid #C9CED6; border-radius: 10px; font-family: inherit; font-size: 16px; box-sizing: border-box; width: 100%">
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="raw" style="font-size: 15px; font-weight: 600">{{t.rawLabel}}</label>
+<textarea id="raw" rows="9" defaultValue="{{rawText}}" style="padding: 12px 14px; border: 1px solid #C9CED6; border-radius: 10px; font-family: inherit; font-size: 15px; line-height: 1.55; resize: vertical"></textarea>
+<span style="font-size: 14px; color: #5B6170">{{t.rawHint}}</span>
+</div>
+<button type="button" onClick="{{extract}}" style="align-self: flex-start; height: 52px; padding: 0 24px; border: 0; border-radius: 12px; background: #1D4ED8; color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 10px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"></path><path d="M17 15l2 2 3-4"></path></svg>{{t.extract}}</button>
+</section>
+</sc-if>
+
+<sc-if value="{{isTable}}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<p style="margin: 0; padding: 12px 16px; border-radius: 10px; background: #FEF7D7; color: #713F12; font-size: 15px; line-height: 1.5">{{tableNote}}</p>
+<div style="overflow-x: auto; border: 1px solid #E3E6EB; border-radius: 12px">
+<table class="sc" style="width: 100%; min-width: 860px; font-size: 15px">
+<thead>
+<tr>
+<th scope="col" style="width: 5%; text-align: left; padding: 12px; background: #FAFBFC; border-bottom: 1px solid #E3E6EB; font-weight: 600; color: #3A3F4B">#</th>
+<th scope="col" style="width: 28%; text-align: left; padding: 12px; background: #FAFBFC; border-bottom: 1px solid #E3E6EB; font-weight: 600; color: #3A3F4B">{{t.c_name}}</th>
+<th scope="col" style="width: 42%; text-align: left; padding: 12px; background: #FAFBFC; border-bottom: 1px solid #E3E6EB; font-weight: 600; color: #3A3F4B">{{t.c_desc}}</th>
+<th scope="col" style="width: 15%; text-align: left; padding: 12px; background: #FAFBFC; border-bottom: 1px solid #E3E6EB; font-weight: 600; color: #3A3F4B">{{t.c_rev}}</th>
+<th scope="col" style="width: 10%; text-align: left; padding: 12px; background: #FAFBFC; border-bottom: 1px solid #E3E6EB; font-weight: 600; color: #3A3F4B"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{t.c_del}}</span></th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<tr>
+<td style="padding: 10px 12px; border-bottom: 1px solid #EEF0F3; color: #5B6170; vertical-align: top"><span style="display: block; padding-top: 12px">{{r.num}}</span></td>
+<td style="padding: 10px 12px; border-bottom: 1px solid #EEF0F3; vertical-align: top"><input aria-label="{{r.nameLabel}}" value="{{r.name}}" onChange="{{r.onName}}" style="height: 44px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 8px; font-family: inherit; font-size: 15px; box-sizing: border-box; width: 100%"></td>
+<td style="padding: 10px 12px; border-bottom: 1px solid #EEF0F3; vertical-align: top"><input aria-label="{{r.descLabel}}" value="{{r.desc}}" onChange="{{r.onDesc}}" style="height: 44px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 8px; font-family: inherit; font-size: 15px; box-sizing: border-box; width: 100%"></td>
+<td style="padding: 10px 12px; border-bottom: 1px solid #EEF0F3; vertical-align: top"><input aria-label="{{r.revLabel}}" type="number" min="0" placeholder="∞" value="{{r.rev}}" onChange="{{r.onRev}}" style="height: 44px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 8px; font-family: inherit; font-size: 15px; box-sizing: border-box; width: 100%"></td>
+<td style="padding: 10px 12px; border-bottom: 1px solid #EEF0F3; vertical-align: top"><button type="button" aria-label="{{r.delLabel}}" onClick="{{r.del}}" style="width: 44px; height: 44px; border: 1px solid #E3E6EB; border-radius: 8px; background: #FFFFFF; color: #B91C1C; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<span style="font-size: 14px; color: #5B6170">{{t.revHint}}</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button type="button" onClick="{{addRow}}" style="height: 48px; padding: 0 18px; border: 1px solid #C9CED6; border-radius: 12px; background: #FFFFFF; color: #16181D; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">+ {{t.addRow}}</button>
+<button type="button" onClick="{{backToPaste}}" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #1D4ED8; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{t.repaste}}</button>
+</div>
+<button type="button" onClick="{{lock}}" style="height: 52px; padding: 0 24px; border: 0; border-radius: 12px; background: #166534; color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 10px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>{{t.lock}}</button>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 12px; background: #E7F6EC; color: #14532D">
+<span style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>{{lockedText}}</span>
+<button type="button" onClick="{{unlock}}" style="height: 44px; padding: 0 16px; border: 1px solid #A16207; border-radius: 10px; background: #FFFFFF; color: #713F12; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{t.unlock}}</button>
+</div>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+<sc-for list="{{lockedRows}}" as="r" hint-placeholder-count="5">
+<li style="display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 14px 4px; border-bottom: 1px solid #EEF0F3">
+<span style="flex: 999 1 420px; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 600">{{r.num}}. {{r.name}}</span><span style="display: block; margin-top: 2px; font-size: 15px; color: #3A3F4B">{{r.desc}}</span></span>
+<span style="flex: 1 1 180px; font-size: 15px; font-weight: 600; color: #3A3F4B">{{r.revText}}</span>
+</li>
+</sc-for>
+</ol>
+<a href="Project.dc.html" style="align-self: flex-start; height: 48px; padding: 0 20px; border-radius: 12px; background: #1D4ED8; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none; display: flex; align-items: center">{{t.toProject}}</a>
+</section>
+</sc-if>
+
+<sc-if value="{{hasHistory}}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 17px">{{t.history}}</h2>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{history}}" as="h" hint-placeholder-count="2">
+<li style="display: flex; gap: 10px; font-size: 15px; color: #3A3F4B"><span style="font-weight: 600; color: #16181D">{{h.time}}</span>{{h.text}}</li>
+</sc-for>
+</ul>
+</section>
+</sc-if>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    var lang = 'vi', role = 'leader';
+    try { lang = localStorage.getItem('sc_lang') || 'vi'; role = localStorage.getItem('sc_role') || 'leader'; } catch (e) {}
+    this.nextId = 10;
+    this.state = { lang: lang, role: role, stage: 'paste', rows: [], history: [], clock: 20 };
+  }
+  setLang(l) { try { localStorage.setItem('sc_lang', l); } catch (e) {} this.setState({ lang: l }); }
+  setRole(r) { try { localStorage.setItem('sc_role', r); } catch (e) {} this.setState({ role: r }); }
+  setRow(id, patch) { this.setState({ rows: this.state.rows.map(function (x) { return x.id === id ? Object.assign({}, x, patch) : x; }) }); }
+  stamp() { var m = this.state.clock; return '14/12/2026 18:' + (m < 10 ? '0' + m : m); }
+  renderVals() {
+    var T = {
+      vi: {
+        back: 'Tất cả dự án', title: 'Soạn và chốt phạm vi', client: 'Khách: ',
+        memberNote: 'Chỉ trưởng nhóm được soạn và chốt phạm vi. Bạn có thể xem phạm vi đã chốt trong trang dự án.',
+        stepsLabel: 'Các bước', s1: 'Dán văn bản', s2: 'Kiểm tra hạng mục', s3: 'Chốt',
+        projectName: 'Tên dự án', clientName: 'Tên khách', rawLabel: 'Văn bản phạm vi (báo giá, hợp đồng hoặc tin nhắn chốt việc)',
+        rawHint: 'Dán nguyên văn. AI sẽ tách thành từng hạng mục để bạn kiểm tra lại.', extract: 'AI tách hạng mục',
+        tableNote: 'AI tách được {n} hạng mục. Hãy đọc lại và sửa cho đúng với những gì đã hứa với khách, rồi bấm Chốt.',
+        c_name: 'Hạng mục', c_desc: 'Mô tả', c_rev: 'Lần sửa miễn phí', c_del: 'Xóa',
+        revHint: 'Ô "Lần sửa miễn phí" để trống nghĩa là sửa không giới hạn.',
+        addRow: 'Thêm dòng', repaste: 'Dán lại văn bản', lock: 'Chốt phạm vi',
+        lockedText: 'Đã chốt lúc {time} bởi Ngọc Lan. Thành viên không sửa được.', unlock: 'Mở khóa để sửa',
+        revN: 'Sửa miễn phí: {n} lần', revInf: 'Sửa không giới hạn', toProject: 'Xem trang dự án',
+        history: 'Lịch sử thay đổi', hLock: 'Ngọc Lan chốt phạm vi', hUnlock: 'Ngọc Lan mở khóa phạm vi để sửa',
+        rowName: 'Tên hạng mục dòng ', rowDesc: 'Mô tả dòng ', rowRev: 'Số lần sửa miễn phí dòng ', rowDel: 'Xóa dòng '
+      },
+      en: {
+        back: 'All projects', title: 'Draft and lock the scope', client: 'Client: ',
+        memberNote: 'Only the team lead can draft and lock the scope. You can view the locked scope on the project page.',
+        stepsLabel: 'Steps', s1: 'Paste text', s2: 'Review items', s3: 'Lock',
+        projectName: 'Project name', clientName: 'Client name', rawLabel: 'Scope text (quote, contract or the message where the work was agreed)',
+        rawHint: 'Paste it as is. AI splits it into items for you to review.', extract: 'AI: split into items',
+        tableNote: 'AI found {n} items. Read them and correct them to match what was promised to the client, then click Lock.',
+        c_name: 'Item', c_desc: 'Description', c_rev: 'Free revisions', c_del: 'Delete',
+        revHint: 'Leave "Free revisions" empty for unlimited revisions.',
+        addRow: 'Add row', repaste: 'Paste the text again', lock: 'Lock scope',
+        lockedText: 'Locked at {time} by Ngọc Lan. Members cannot edit it.', unlock: 'Unlock to edit',
+        revN: 'Free revisions: {n}', revInf: 'Unlimited revisions', toProject: 'Open project page',
+        history: 'Change history', hLock: 'Ngọc Lan locked the scope', hUnlock: 'Ngọc Lan unlocked the scope to edit',
+        rowName: 'Item name, row ', rowDesc: 'Description, row ', rowRev: 'Free revisions, row ', rowDel: 'Delete row '
+      }
+    };
+    var s = this.state, self = this, t = T[s.lang] || T.vi;
+    var stageIdx = s.stage === 'paste' ? 0 : s.stage === 'table' ? 1 : 2;
+    var steps = [t.s1, t.s2, t.s3].map(function (label, i) {
+      var done = i < stageIdx || s.stage === 'locked', cur = i === stageIdx;
+      return {
+        num: done ? '✓' : String(i + 1), label: label,
+        color: cur || done ? '#16181D' : '#5B6170',
+        dotStyle: 'width: 30px; height: 30px; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; ' +
+          (done ? 'background: #166534; color: #FFFFFF;' : cur ? 'background: #1D4ED8; color: #FFFFFF;' : 'background: #EEF0F3; color: #3A3F4B;')
+      };
+    });
+    var rows = s.rows.map(function (r, i) {
+      var n = String(i + 1);
+      return {
+        num: n, name: r.name, desc: r.desc, rev: r.rev,
+        nameLabel: t.rowName + n, descLabel: t.rowDesc + n, revLabel: t.rowRev + n, delLabel: t.rowDel + n,
+        onName: function (e) { self.setRow(r.id, { name: e.target.value }); },
+        onDesc: function (e) { self.setRow(r.id, { desc: e.target.value }); },
+        onRev: function (e) { self.setRow(r.id, { rev: e.target.value }); },
+        del: function () { self.setState({ rows: self.state.rows.filter(function (x) { return x.id !== r.id; }) }); },
+        revText: r.rev === '' ? t.revInf : t.revN.replace('{n}', r.rev)
+      };
+    });
+    var lastLock = s.history.filter(function (h) { return h.kind === 'lock'; }).slice(-1)[0];
+    return {
+      t: t, lang: s.lang, role: s.role,
+      onLang: function (l) { self.setLang(l); },
+      onRole: function (r) { self.setRole(r); },
+      isLeader: s.role === 'leader', isMember: s.role !== 'leader',
+      steps: steps,
+      isPaste: s.stage === 'paste', isTable: s.stage === 'table', isLocked: s.stage === 'locked',
+      rawText: 'BÁO GIÁ CHẠY QUẢNG CÁO FACEBOOK – SPA LÁ\n1. Lên kế hoạch quảng cáo tháng 1/2027: 1 bản kế hoạch, sửa tối đa 1 lần.\n2. Thiết kế 6 hình quảng cáo khổ vuông, mỗi hình sửa tối đa 2 lần.\n3. Viết nội dung cho 6 quảng cáo.\n4. Chạy và theo dõi quảng cáo trong 30 ngày (tiền quảng cáo khách trả riêng).\n5. Gửi 1 báo cáo kết quả cuối tháng.',
+      extract: function () {
+        self.setState({ stage: 'table', rows: [
+          { id: 1, name: 'Kế hoạch quảng cáo tháng 1/2027', desc: '1 bản kế hoạch quảng cáo cho cả tháng.', rev: '1' },
+          { id: 2, name: 'Thiết kế 6 hình quảng cáo', desc: 'Khổ vuông, dùng cho Facebook và Instagram.', rev: '2' },
+          { id: 3, name: 'Viết nội dung 6 quảng cáo', desc: 'Mỗi hình quảng cáo đi kèm 1 nội dung.', rev: '' },
+          { id: 4, name: 'Chạy và theo dõi quảng cáo', desc: '30 ngày. Tiền quảng cáo khách trả riêng, không tính trong báo giá.', rev: '' },
+          { id: 5, name: 'Báo cáo kết quả', desc: '1 báo cáo cuối tháng.', rev: '0' }
+        ] });
+      },
+      tableNote: t.tableNote.replace('{n}', String(s.rows.length)),
+      rows: rows, lockedRows: rows,
+      addRow: function () { self.nextId += 1; self.setState({ rows: s.rows.concat([{ id: self.nextId, name: '', desc: '', rev: '' }]) }); },
+      backToPaste: function () { self.setState({ stage: 'paste' }); },
+      lock: function () { var time = self.stamp(); self.setState({ stage: 'locked', clock: s.clock + 2, history: s.history.concat([{ kind: 'lock', time: time }]) }); },
+      unlock: function () { var time = self.stamp(); self.setState({ stage: 'table', clock: s.clock + 2, history: s.history.concat([{ kind: 'unlock', time: time }]) }); },
+      lockedText: t.lockedText.replace('{time}', lastLock ? lastLock.time : ''),
+      hasHistory: s.history.length > 0,
+      history: s.history.slice().reverse().map(function (h) { return { time: h.time, text: h.kind === 'lock' ? t.hLock : t.hUnlock }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-14T18:11:55Z"
+ },
+ "title": "Scope Checker – Thiết kế giao diện",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 1280,
+   "h": 800,
+   "title": "1. Đăng nhập",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SetPassword.dc.html": {
+   "x": 1360,
+   "y": 260,
+   "w": 1280,
+   "h": 880,
+   "title": "2. Đặt mật khẩu",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Home.dc.html": {
+   "x": 0,
+   "y": 1460,
+   "w": 1280,
+   "h": 960,
+   "title": "3. Danh sách dự án (trang chủ)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Check.dc.html": {
+   "x": 1360,
+   "y": 1460,
+   "w": 1280,
+   "h": 1200,
+   "title": "6. Kiểm tra tin nhắn",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Approvals.dc.html": {
+   "x": 2720,
+   "y": 1460,
+   "w": 1280,
+   "h": 2150,
+   "title": "7. Chờ duyệt",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Project.dc.html": {
+   "x": 0,
+   "y": 3990,
+   "w": 1280,
+   "h": 1080,
+   "title": "4. Chi tiết dự án",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Scope.dc.html": {
+   "x": 1360,
+   "y": 3990,
+   "w": 1280,
+   "h": 1080,
+   "title": "5. Soạn và chốt phạm vi",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Settings.dc.html": {
+   "x": 2720,
+   "y": 3990,
+   "w": 1280,
+   "h": 960,
+   "title": "8. Cài đặt",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "TopBar.dc.html": {
+   "x": 0,
+   "y": 5450,
+   "w": 1280,
+   "h": 120,
+   "title": "Thanh trên cùng (dùng chung)",
+   "is_interactive": true
+  },
+  "Pipeline.dc.html": {
+   "x": 0,
+   "y": 5950,
+   "w": 1280,
+   "h": 1120,
+   "title": "9. Pipeline yêu cầu",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PipelinePhone.dc.html": {
+   "x": 1360,
+   "y": 5950,
+   "w": 390,
+   "h": 844,
+   "title": "10. Pipeline trên điện thoại (vuốt ngang)",
+   "is_interactive": true
+  },
+  "ApprovePhone.dc.html": {
+   "x": 1830,
+   "y": 5950,
+   "w": 390,
+   "h": 844,
+   "title": "11. Duyệt yêu cầu trên điện thoại",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "SetPassword.dc.html",
+  "Home.dc.html",
+  "Check.dc.html",
+  "Approvals.dc.html",
+  "Project.dc.html",
+  "Scope.dc.html",
+  "Settings.dc.html",
+  "TopBar.dc.html",
+  "Pipeline.dc.html",
+  "PipelinePhone.dc.html",
+  "ApprovePhone.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": 0,
+   "text": "Vào app",
+   "kind": "title1",
+   "maxW": 2640
+  },
+  "t2": {
+   "x": 0,
+   "y": 1200,
+   "text": "Dùng hằng ngày",
+   "kind": "title1",
+   "maxW": 4000
+  },
+  "t3": {
+   "x": 0,
+   "y": 3730,
+   "text": "Dự án và cài đặt",
+   "kind": "title1",
+   "maxW": 4000
+  },
+  "t4": {
+   "x": 0,
+   "y": 5190,
+   "text": "Thành phần dùng chung",
+   "kind": "title1",
+   "maxW": 1280
+  },
+  "howto": {
+   "x": 2720,
+   "y": 260,
+   "w": 440,
+   "text": "Cách bấm thử: chọn khung \"1. Đăng nhập\" rồi bấm Play. Đi theo luồng: Đăng nhập → Dự án → Kiểm tra tin nhắn → Lưu → Chờ duyệt → Đã báo giá → Khách đồng ý.\n\nNút VI / EN ở góc trên đổi toàn bộ chữ của màn.\n\nDải vàng \"Bản thử – xem như: Trưởng nhóm / Thành viên\" chỉ có trong bản mẫu để xem hai vai, app thật không có.\n\nTên khách, dự án và số tiền đều là dữ liệu mẫu.",
+   "fill": "orange",
+   "size": "m"
+  },
+  "t5": {
+   "x": 0,
+   "y": 5690,
+   "text": "Pipeline và duyệt trên điện thoại",
+   "kind": "title1",
+   "maxW": 2220
+  },
+  "phoneNote": {
+   "x": 2300,
+   "y": 5950,
+   "w": 400,
+   "text": "Điện thoại: mỗi lần chỉ hiện 1 cột. Vuốt ngang (hoặc bấm tên cột / mũi tên) để sang cột khác.\n\nBấm vào một thẻ để mở màn duyệt. Duyệt xong, thẻ tự chuyển sang cột mới; nút \"Yêu cầu chờ duyệt tiếp theo\" giúp duyệt liền cả loạt.\n\nKhung 11 là màn duyệt mở sẵn cho yêu cầu \"Thêm trang Tuyển dụng\".",
+   "fill": "blue",
+   "size": "m"
+  }
+ },
+ "designSystems": []
+}

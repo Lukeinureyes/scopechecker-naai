@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Kiểm tra tin nhắn</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#1D4ED8}a:hover{color:#1E40AF}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #93B4F5;outline-offset:1px}
+</style>
+</helmet>
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #16181D; background: #F6F7F9; min-height: 1200px">
+<dc-import name="TopBar" lang="{{lang}}" role="{{role}}" active="check" on-lang="{{onLang}}" on-role="{{onRole}}" hint-size="100%,114px"></dc-import>
+<main style="max-width: 1232px; margin: 0 auto; padding: 32px 16px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<div>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.25">{{t.title}}</h1>
+<p style="margin: 6px 0 0; font-size: 16px; line-height: 1.5; color: #5B6170">{{t.sub}}</p>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px">
+
+<section aria-label="{{t.inputLabel}}" style="flex: 1 1 360px; min-width: 0; max-width: 100%; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="proj" style="font-size: 15px; font-weight: 600">{{t.project}}</label>
+<select id="proj" style="height: 50px; padding: 0 12px; border: 1px solid #C9CED6; border-radius: 10px; font-family: inherit; font-size: 16px; color: #16181D; background: #FFFFFF">
+<option>Website quán cà phê Mộc</option>
+<option>Bộ nhận diện tiệm bánh Mây</option>
+<option>Landing page khóa học Yoga An</option>
+</select>
+<span style="font-size: 13px; color: #5B6170">{{t.onlyLocked}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="msg" style="font-size: 15px; font-weight: 600">{{t.message}}</label>
+<textarea id="msg" rows="10" defaultValue="{{sample}}" style="padding: 12px 14px; border: 1px solid #C9CED6; border-radius: 10px; font-family: inherit; font-size: 16px; line-height: 1.5; color: #16181D; background: #FFFFFF; resize: vertical"></textarea>
+<span style="font-size: 13px; line-height: 1.45; color: #5B6170">{{t.msgHint}}</span>
+</div>
+<button type="button" onClick="{{runCheck}}" style="height: 54px; border: 0; border-radius: 12px; background: #1D4ED8; color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>{{checkLabel}}</button>
+</section>
+
+<section aria-label="{{t.resultLabel}}" aria-live="polite" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{ true }}">
+<div style="min-height: 420px; border: 2px dashed #C9CED6; border-radius: 16px; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; color: #3A3F4B">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path><path d="M9 12l2 2 4-4"></path></svg>
+<p style="margin: 0; font-size: 18px; font-weight: 600; color: #16181D">{{t.emptyTitle}}</p>
+<p style="margin: 0; max-width: 440px; font-size: 15px; line-height: 1.55">{{t.emptySub}}</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px">
+<sc-for list="{{legend}}" as="l" hint-placeholder-count="4"><span style="{{l.style}}">{{l.label}}</span></sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isResult}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px">
+<h2 style="margin: 0; font-size: 22px; line-height: 1.3">{{t.found}}</h2>
+<span style="font-size: 15px; color: #3A3F4B">{{t.totalLabel}} <span style="font-weight: 700; color: #16181D">3.900.000đ</span></span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="4">
+<article style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<span style="{{c.chipStyle}}">
+<sc-if value="{{c.isIn}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
+<sc-if value="{{c.isExtra}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"></path><path d="M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"></path></svg></sc-if>
+<sc-if value="{{c.isUnclear}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 1-1 1.7V15"></path><path d="M12 19h.01"></path></svg></sc-if>
+<sc-if value="{{c.isOver}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"></path><path d="M20 4v5h-5"></path><path d="M20 12a8 8 0 0 1-14 5.3L4 15"></path><path d="M4 20v-5h5"></path></svg></sc-if>
+{{c.label}}</span>
+<h3 style="margin: 0; font-size: 17px; line-height: 1.4">{{c.request}}</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3A3F4B">{{c.reason}}</p>
+<dl style="margin: auto 0 0; padding-top: 12px; border-top: 1px solid #EEF0F3; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 12px; font-size: 14px; line-height: 1.45">
+<dt style="color: #5B6170">{{t.item}}</dt><dd style="margin: 0; font-weight: 500">{{c.item}}</dd>
+<dt style="color: #5B6170">{{t.workType}}</dt><dd style="margin: 0; font-weight: 500">{{c.workType}}</dd>
+<dt style="color: #5B6170">{{t.estimate}}</dt><dd style="margin: 0; font-weight: 700">{{c.estimate}}</dd>
+</dl>
+</article>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px">
+<span style="flex: 1 1 280px; font-size: 15px; line-height: 1.5; color: #3A3F4B">{{t.saveHint}}</span>
+<button type="button" onClick="{{save}}" style="height: 52px; padding: 0 24px; border: 0; border-radius: 12px; background: #1D4ED8; color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer">{{t.save}}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isSaved}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 420px; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 40px 32px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center">
+<span style="width: 72px; height: 72px; border-radius: 36px; background: #E7F6EC; display: flex; align-items: center; justify-content: center">
+<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+</span>
+<h2 style="margin: 0; font-size: 24px; line-height: 1.3">{{t.savedTitle}}</h2>
+<p style="margin: 0; max-width: 460px; font-size: 16px; line-height: 1.55; color: #3A3F4B">{{t.savedSub}}</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px">
+<a href="Approvals.dc.html" style="height: 52px; padding: 0 24px; border-radius: 12px; background: #1D4ED8; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none; display: flex; align-items: center">{{t.toApprovals}}</a>
+<button type="button" onClick="{{reset}}" style="height: 52px; padding: 0 20px; border: 1px solid #C9CED6; border-radius: 12px; background: #FFFFFF; color: #16181D; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{t.another}}</button>
+</div>
+</div>
+</sc-if>
+
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    var lang = 'vi', role = 'leader';
+    try { lang = localStorage.getItem('sc_lang') || 'vi'; role = localStorage.getItem('sc_role') || 'leader'; } catch (e) {}
+    this.state = { lang: lang, role: role, stage: 'empty' };
+  }
+  setLang(l) { try { localStorage.setItem('sc_lang', l); } catch (e) {} this.setState({ lang: l }); }
+  setRole(r) { try { localStorage.setItem('sc_role', r); } catch (e) {} this.setState({ role: r }); }
+  renderVals() {
+    var T = {
+      vi: {
+        title: 'Kiểm tra tin nhắn', sub: 'Dán tin nhắn của khách. AI sẽ so với phạm vi đã chốt của dự án và tách từng yêu cầu.',
+        inputLabel: 'Tin nhắn cần kiểm tra', resultLabel: 'Kết quả kiểm tra',
+        project: 'Dự án', onlyLocked: 'Chỉ hiện dự án đã chốt phạm vi.', message: 'Tin nhắn của khách',
+        msgHint: 'Dán nguyên văn từ Zalo hoặc Messenger. Một tin có thể gồm nhiều yêu cầu, AI sẽ tự tách.',
+        check: 'Kiểm tra', recheck: 'Kiểm tra lại',
+        emptyTitle: 'Kết quả sẽ hiện ở đây', emptySub: 'Chọn dự án, dán tin nhắn của khách rồi bấm Kiểm tra. Mỗi yêu cầu sẽ được gắn một trong 4 nhãn:',
+        found: 'AI tách được 4 yêu cầu', totalLabel: 'Tổng tiền nếu báo giá:',
+        item: 'Hạng mục', workType: 'Loại việc', estimate: 'Ước tính',
+        saveHint: 'Lưu lại để trưởng nhóm duyệt. Chưa ai được làm các việc này cho tới khi có quyết định.',
+        save: 'Lưu vào nhật ký (4 yêu cầu)',
+        savedTitle: 'Đã lưu 4 yêu cầu', savedSub: 'Các yêu cầu đang ở trạng thái Chờ duyệt. Trưởng nhóm sẽ quyết định làm miễn phí hay báo giá.',
+        toApprovals: 'Xem danh sách Chờ duyệt', another: 'Kiểm tra tin nhắn khác',
+        in: 'Trong phạm vi', extra: 'Phát sinh – cần báo giá', unclear: 'Mập mờ – hỏi lại khách', over: 'Vượt số lần sửa',
+        hours: ' giờ', free: 'Miễn phí', ifCharged: ' (nếu tính phí)'
+      },
+      en: {
+        title: 'Check message', sub: 'Paste the client message. AI compares it with the project’s locked scope and splits it into requests.',
+        inputLabel: 'Message to check', resultLabel: 'Check result',
+        project: 'Project', onlyLocked: 'Only projects with a locked scope are listed.', message: 'Client message',
+        msgHint: 'Paste it exactly as sent on Zalo or Messenger. One message can hold several requests; AI splits them.',
+        check: 'Check', recheck: 'Check again',
+        emptyTitle: 'Results will appear here', emptySub: 'Pick a project, paste the client message and click Check. Each request gets one of 4 labels:',
+        found: 'AI found 4 requests', totalLabel: 'Total if quoted:',
+        item: 'Scope item', workType: 'Work type', estimate: 'Estimate',
+        saveHint: 'Save so the team lead can decide. Nobody should start this work until there is a decision.',
+        save: 'Save to log (4 requests)',
+        savedTitle: '4 requests saved', savedSub: 'The requests are now Pending approval. The team lead will decide: do it free or send a quote.',
+        toApprovals: 'Open pending approvals', another: 'Check another message',
+        in: 'In scope', extra: 'Extra – needs a quote', unclear: 'Unclear – ask the client', over: 'Over revision limit',
+        hours: ' h', free: 'Free', ifCharged: ' (if charged)'
+      }
+    };
+    var s = this.state, self = this, t = T[s.lang] || T.vi;
+    var chipBase = 'align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; font-size: 14px; font-weight: 700; ';
+    var look = {
+      in: 'background: #E7F6EC; color: #166534;',
+      extra: 'background: #FFF1E6; color: #9A3412;',
+      unclear: 'background: #FEF7D7; color: #854D0E;',
+      over: 'background: #F3E8FF; color: #6B21A8;'
+    };
+    var raw = [
+      { kind: 'over', request: 'Đổi màu logo sang xanh rêu', reason: 'Hạng mục Logo cho 2 lần sửa miễn phí và đã dùng hết 2/2. Lần sửa này cần báo giá.', item: 'Thiết kế logo (đã dùng 2/2 lần sửa)', workType: 'Thiết kế', h: '2', money: '600.000đ' },
+      { kind: 'in', request: 'Sửa giờ mở cửa trên trang chủ thành 7h–22h', reason: 'Thuộc hạng mục Website 5 trang, còn 2 lần sửa miễn phí (đã dùng 1/3).', item: 'Website 5 trang', workType: 'Lập trình web', h: '0,5', money: null },
+      { kind: 'extra', request: 'Thêm trang Tuyển dụng', reason: 'Phạm vi đã chốt gồm 5 trang: Trang chủ, Thực đơn, Giới thiệu, Tin tức, Liên hệ. Trang Tuyển dụng không có trong danh sách.', item: 'Website 5 trang', workType: 'Lập trình web', h: '6', money: '2.400.000đ' },
+      { kind: 'unclear', request: 'Làm banner Facebook cho ngày khai trương', reason: 'Hạng mục “Hỗ trợ truyền thông khai trương” chỉ ghi 1 bài đăng Fanpage, không nói rõ có thiết kế banner. Nên hỏi lại khách trước khi làm.', item: 'Hỗ trợ truyền thông khai trương', workType: 'Thiết kế', h: '3', money: '900.000đ', unclear: true }
+    ];
+    var cards = raw.map(function (c) {
+      return {
+        isIn: c.kind === 'in', isExtra: c.kind === 'extra', isUnclear: c.kind === 'unclear', isOver: c.kind === 'over',
+        label: t[c.kind], chipStyle: chipBase + look[c.kind],
+        request: c.request, reason: c.reason, item: c.item, workType: c.workType,
+        estimate: c.h + t.hours + ' · ' + (c.money ? c.money + (c.unclear ? t.ifCharged : '') : t.free)
+      };
+    });
+    var legendBase = 'display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 15px; font-size: 14px; font-weight: 700; ';
+    var legend = ['in', 'extra', 'unclear', 'over'].map(function (k) { return { label: t[k], style: legendBase + look[k] }; });
+    return {
+      t: t, lang: s.lang, role: s.role,
+      onLang: function (l) { self.setLang(l); },
+      onRole: function (r) { self.setRole(r); },
+      isEmpty: s.stage === 'empty', isResult: s.stage === 'result', isSaved: s.stage === 'saved',
+      checkLabel: s.stage === 'empty' ? t.check : t.recheck,
+      sample: 'Em ơi, đổi giúp chị màu logo sang xanh rêu nhé. Trang chủ sửa giờ mở cửa thành 7h–22h.\nThêm cho chị trang Tuyển dụng, với làm luôn mấy cái banner Facebook cho ngày khai trương nha.',
+      cards: cards, legend: legend,
+      runCheck: function () { self.setState({ stage: 'result' }); },
+      save: function () { self.setState({ stage: 'saved' }); },
+      reset: function () { self.setState({ stage: 'empty' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
