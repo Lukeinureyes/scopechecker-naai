@@ -6,13 +6,14 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { IconMail } from "@/components/Icons";
 import { createClient } from "@/lib/supabase/client";
+import { demoLogin } from "./actions";
 
-type Props = { configured: boolean; demo: boolean };
+type Props = { configured: boolean; demo: boolean; demoReady: boolean };
 
 /** Chỉ cho chuyển tới trang trong app, không cho chuyển ra trang ngoài */
 const safeNext = (v: string | null) => (v && v.startsWith("/") && !v.startsWith("//") ? v : "/");
 
-export default function LoginForm({ configured, demo }: Props) {
+export default function LoginForm({ configured, demo, demoReady }: Props) {
   const t = useTranslations("login");
   const router = useRouter();
   const params = useSearchParams();
@@ -21,6 +22,7 @@ export default function LoginForm({ configured, demo }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [demoBusy, setDemoBusy] = useState(false);
   const [error, setError] = useState<string | null>(params.get("error") === "link" ? t("errLink") : null);
 
   const login = async () => {
@@ -42,6 +44,23 @@ export default function LoginForm({ configured, demo }: Props) {
     if (err) {
       setBusy(false);
       setError(err.code === "invalid_credentials" ? t("errWrong") : err.status === 429 ? t("errTooMany") : t("errGeneric"));
+      return;
+    }
+    router.replace(safeNext(params.get("next")));
+    router.refresh();
+  };
+
+  const tryDemo = async () => {
+    setError(null);
+    if (demo) {
+      router.push("/");
+      return;
+    }
+    setDemoBusy(true);
+    const res = await demoLogin().catch(() => ({ ok: false }));
+    if (!res.ok) {
+      setDemoBusy(false);
+      setError(t("demoError"));
       return;
     }
     router.replace(safeNext(params.get("next")));
@@ -92,6 +111,16 @@ export default function LoginForm({ configured, demo }: Props) {
               <p className="lead">{t("sub")}</p>
             </div>
             {demo && <p className="note-warn">{t("demoNote")}</p>}
+            {demoReady && (
+              <div className="demo-try">
+                <b>{t("demoTitle")}</b>
+                <span>{t("demoHint")}</span>
+                <button type="button" className="btn btn-primary btn-lg btn-block" style={{ borderRadius: 10 }} onClick={tryDemo} disabled={demoBusy || busy}>
+                  {demoBusy ? t("demoLoading") : t("demoButton")}
+                </button>
+              </div>
+            )}
+            {demoReady && <p className="or-line"><span>{t("orAccount")}</span></p>}
             <div className="field">
               <label htmlFor="email">{t("email")}</label>
               <input id="email" className="input" type="email" autoComplete="email" placeholder={t("emailPlaceholder")} enterKeyHint="next" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -106,7 +135,7 @@ export default function LoginForm({ configured, demo }: Props) {
               </div>
             </div>
             {errorBox}
-            <button type="submit" className="btn btn-primary btn-lg btn-block" style={{ borderRadius: 10 }} disabled={busy}>
+            <button type="submit" className={`btn ${demoReady ? "btn-secondary" : "btn-primary"} btn-lg btn-block`} style={{ borderRadius: 10 }} disabled={busy || demoBusy}>
               {busy ? t("loading") : t("submit")}
             </button>
             <button type="button" className="btn-link underline" style={{ alignSelf: "center" }} onClick={() => { setError(null); setView("forgot"); }}>{t("forgot")}</button>

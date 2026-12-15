@@ -108,7 +108,13 @@
     "errGeneric": "Could not connect. Please try again in a few minutes.",
     "errLink": "The link in the email has expired or was already used. Click \"Forgot password?\" to get a new one.",
     "notConfigured": "The app is not connected to Supabase yet, so nobody can log in. The Supabase address and key need to be added to Environment Variables on Vercel.",
-    "demoNote": "Local demo: Supabase is not connected, so Log in opens the app without checking the password."
+    "demoNote": "Local demo: Supabase is not connected, so Log in opens the app without checking the password.",
+    "demoTitle": "Try the app",
+    "demoHint": "No sign-up needed. All data in the app is sample data.",
+    "demoButton": "Try with the demo account",
+    "demoLoading": "Opening the demo…",
+    "demoError": "Could not open the demo account. Please try again in a few minutes.",
+    "orAccount": "or log in with your own account"
   },
   "setPassword": {
     "demoLabel": "Demo – screen type:",

@@ -108,7 +108,13 @@
     "errGeneric": "Có lỗi khi kết nối. Hãy thử lại sau ít phút.",
     "errLink": "Link trong email đã hết hạn hoặc đã được dùng. Hãy bấm \"Quên mật khẩu?\" để nhận link mới.",
     "notConfigured": "App chưa được nối với Supabase nên chưa đăng nhập được. Cần dán địa chỉ và key Supabase vào phần cài đặt (Environment Variables) trên Vercel.",
-    "demoNote": "Bản thử trên máy: chưa nối Supabase nên bấm Đăng nhập là vào, không kiểm tra mật khẩu."
+    "demoNote": "Bản thử trên máy: chưa nối Supabase nên bấm Đăng nhập là vào, không kiểm tra mật khẩu.",
+    "demoTitle": "Xem thử app",
+    "demoHint": "Không cần đăng ký. Mọi dữ liệu trong app là dữ liệu mẫu.",
+    "demoButton": "Dùng thử với tài khoản demo",
+    "demoLoading": "Đang vào bản dùng thử…",
+    "demoError": "Chưa vào được tài khoản demo. Hãy thử lại sau ít phút.",
+    "orAccount": "hoặc đăng nhập bằng tài khoản của bạn"
   },
   "setPassword": {
     "demoLabel": "Bản thử – kiểu màn:",
