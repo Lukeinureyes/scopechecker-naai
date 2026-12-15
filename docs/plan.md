@@ -19,7 +19,7 @@
 | 7 | Đếm lần sửa | Tự động: khi trưởng nhóm duyệt một yêu cầu sửa là "Làm miễn phí", app cộng 1 |
 | 8 | Đơn giá | Theo loại việc (vd: Thiết kế 300k/giờ, Lập trình 400k/giờ) |
 | 9 | Thiết bị | Dùng cả máy tính và điện thoại. Mọi màn, kể cả "Kiểm tra tin nhắn", **ưu tiên máy tính**; trên điện thoại vẫn dùng được (các phần tự xếp chồng) |
-| 10 | Đăng nhập | Email và mật khẩu (có quên mật khẩu). Không cho tự đăng ký, chỉ trưởng nhóm mời |
+| 10 | Đăng nhập | Email và mật khẩu (có quên mật khẩu). Không cho tự đăng ký. Có nút **dùng thử bằng tài khoản demo** cho người xem. Không làm mời qua email (tài khoản mới tạo trong Supabase) |
 | 11 | Tin nhắn nhiều ý | AI tách thành từng yêu cầu riêng, mỗi yêu cầu được duyệt riêng |
 | 12 | Ảnh chụp | Bản đầu chỉ dán chữ |
 | 13 | Khách đồng ý trả thêm | Giữ nguyên phạm vi gốc. Việc đã báo giá chỉ nằm trong nhật ký. AI vẫn được xem các việc "Khách đồng ý" như thông tin tham khảo, để không báo phát sinh trùng lần nữa |
@@ -39,11 +39,12 @@ Bản thiết kế bấm thử: https://claude.ai/artifact/STuoTvhMz9oZVGwkCUSbF
 6. **Kiểm tra tin nhắn** (màn chính, ưu tiên máy tính): bên trái chọn dự án, dán tin nhắn khách, bấm **Kiểm tra**; bên phải hiện kết quả. Trên điện thoại hai phần xếp chồng lên nhau. App hiện từng yêu cầu được tách ra dưới dạng thẻ, gồm nhãn màu, lý do bằng tiếng Việt, hạng mục liên quan, loại việc, số giờ và số tiền ước tính. Bấm "Lưu vào nhật ký" thì các yêu cầu chuyển sang trạng thái "Chờ duyệt".
 7. **Chờ duyệt** (trưởng nhóm làm, thành viên chỉ xem): gom yêu cầu chờ duyệt của mọi dự án. Trưởng nhóm sửa được nhãn, số giờ, loại việc, rồi chọn: Làm miễn phí / Đã báo giá / Cần hỏi lại khách. Với việc đã báo giá, sau đó bấm tiếp: Khách đồng ý / Khách từ chối.
 8. **Cài đặt** (chỉ trưởng nhóm):
-   - Thành viên: mời qua email, đổi vai, khóa tài khoản.
+   - Thành viên: danh sách, đổi vai, khóa tài khoản. Mời qua email để giai đoạn 2; tài khoản mới tạo trong Supabase.
    - Loại việc và đơn giá theo giờ.
 9. **Pipeline yêu cầu:** theo dõi mọi yêu cầu của mọi dự án theo 5 cột: Chờ duyệt → Cần hỏi lại khách → Đã báo giá → Khách đồng ý → Đã đóng (làm miễn phí hoặc khách từ chối). Mỗi cột ghi số yêu cầu và tổng tiền; lọc được theo dự án; bấm thẻ để xem chi tiết.
    - Trên máy tính: thấy cả 5 cột cùng lúc.
    - Trên điện thoại: mỗi lần một cột, **vuốt ngang** để sang cột khác; có hàng tên cột và nút ‹ › để nhảy cột. Bấm một thẻ thì mở màn duyệt gọn cho điện thoại (trưởng nhóm sửa nhãn, loại việc, số giờ bằng nút − / +, rồi chọn quyết định; thành viên chỉ xem).
+10. **Trợ lý chat** (thêm ngày 15/12/2026, chưa có trong bản thiết kế): khung chat để hỏi về dự án bằng tiếng Việt, ví dụ "khách nào phát sinh nhiều nhất tháng này?". AI tự tra dữ liệu rồi trả lời, kèm các bước đã tra.
 - **Trên mọi màn:** thanh trên cùng có tên người dùng, nút **VI / EN** (app nhớ lựa chọn) và nút đăng xuất.
 
 ## 4. Dữ liệu cần lưu (nói đơn giản: các "bảng tính" trong kho dữ liệu)
@@ -83,6 +84,8 @@ Quyền được kiểm tra ở **kho dữ liệu**, không chỉ bằng cách �
 ## 7. Thứ tự làm: từng bước nhỏ, bước nào cũng kiểm tra được
 Mỗi bước xong đều đưa lên mạng (Vercel) để bạn tự mở và thử.
 
+**Đổi hướng ngày 15/12/2026:** app là **bản mẫu công khai để giới thiệu**, người xem tự dùng thử. Vì vậy bỏ phần mời qua email (cần dịch vụ gửi email và tên miền riêng), thêm tài khoản demo, và làm phần AI sớm hơn: agent kiểm tra tin nhắn và trợ lý chat. Các bước 0–3 đã xong.
+
 | Bước | Làm gì | Bạn kiểm tra thế nào |
 |---|---|---|
 | 0 | Tạo tài khoản: GitHub, Supabase, Vercel, Google AI Studio (tạo khóa API miễn phí, **không** gắn thẻ thanh toán). Mình hướng dẫn từng cú bấm | Đăng nhập được cả 4 trang; trong AI Studio thấy khóa API và trang giới hạn lượt của Gemini 4 Hydrogen |
@@ -90,22 +93,18 @@ Mỗi bước xong đều đưa lên mạng (Vercel) để bạn tự mở và t
 | 1b | Giao diện đủ các màn (1–9) theo bản thiết kế trong thư mục `design/`, dùng **dữ liệu giả** tiếng Việt (khoảng 10 khách hàng). Chưa có kho dữ liệu, chưa có AI: bấm "Kiểm tra" hay "AI tách hạng mục" thì hiện kết quả mẫu. Các bước sau thay dần dữ liệu giả bằng dữ liệu thật | Mở app, bấm qua lại hết các màn giống bản thiết kế; bấm EN thì chữ đổi sang tiếng Anh |
 | 2 | Thanh trên cùng và nút VI / EN | Bấm EN thì chữ đổi sang tiếng Anh; tải lại trang vẫn giữ lựa chọn |
 | 3 | Đăng nhập bằng email và mật khẩu, quên mật khẩu, chặn người chưa đăng nhập. Tài khoản trưởng nhóm đầu tiên tạo tay | Sai mật khẩu thì bị từ chối; đúng thì thấy tên mình; bấm Enter thay cho nút Đăng nhập cũng vào được; ở màn đặt mật khẩu, Enter cũng lưu được; mở link trang trong khi chưa đăng nhập thì bị đẩy về trang đăng nhập; "Quên mật khẩu" gửi được email |
-| 4 | Cài đặt, phần Thành viên: mời qua email, đổi vai, khóa | Mời một email thứ hai, đặt mật khẩu, đăng nhập. Tài khoản thành viên **không** thấy trang Cài đặt. Tài khoản bị khóa không vào được |
-| 5 | Cài đặt, phần Loại việc và đơn giá | Thêm "Thiết kế – 300.000đ/giờ", tải lại trang vẫn còn; thành viên không sửa được |
-| 6 | Danh sách dự án và tạo dự án | Trưởng nhóm tạo được dự án; thành viên thấy dự án nhưng không có nút tạo |
-| 7 | Phạm vi gõ tay, nút Chốt và Mở khóa | Thêm 3 hạng mục rồi Chốt; sau khi chốt không sửa được; Mở khóa thì nhật ký ghi tên người mở |
-| 8 | AI tách hạng mục từ văn bản dán | Dán 3 báo giá mẫu của chính nhóm bạn; AI tách đúng phần lớn hạng mục và bạn sửa được trước khi chốt |
-| 9 | Kiểm tra tin nhắn: AI phân loại, **chưa lưu** | Chuẩn bị **bộ đề 10–15 tin nhắn thật** đã biết đáp án (do bạn soạn từ tin cũ của khách). Mục tiêu: đúng từ 80% trở lên và không có tin "phát sinh" nào bị xếp thành "miễn phí". Chạy bộ đề ở mức High rồi Medium để chọn mức dùng chính thức. Thử hết lượt thì app hiện thông báo dễ hiểu |
-| 10 | Lưu vào nhật ký và tab Nhật ký của dự án | Kiểm tra một tin, bấm Lưu; tab Nhật ký hiện đủ yêu cầu, lọc theo nhãn được |
-| 11 | Màn Chờ duyệt: duyệt, sửa giờ, tính tiền | Trưởng nhóm đổi giờ thì tiền tự tính lại; chuyển được trạng thái đến "Khách đồng ý"; thành viên không bấm duyệt được |
-| 12 | Đếm lần sửa và nhãn 🔁 | Hạng mục cho 2 lần sửa: duyệt miễn phí 2 yêu cầu sửa, đến lần thứ 3 AI báo 🔁 Vượt số lần sửa |
-| 13 | Làm gọn màn Kiểm tra trên máy tính (và vẫn dùng được trên điện thoại) | Trên máy tính: copy tin từ Zalo/Messenger bản PC, dán, Kiểm tra, Lưu trong khoảng 30 giây; nhập và kết quả nằm cạnh nhau, không phải cuộn lên xuống nhiều. Mở thử trên điện thoại vẫn dán và lưu được, không phải phóng to |
-| 14 | Rà bảo mật và hạn mức AI | Dùng tài khoản thành viên thử sửa dữ liệu không được phép thì bị chặn; xem được số lần kiểm tra trong ngày so với giới hạn miễn phí; xác nhận khóa API không lộ ra trình duyệt |
-| 15 | Dùng thử thật 2 tuần | Đo: số tin đã kiểm tra, số yêu cầu phát sinh bắt được, tổng tiền đã báo giá, cả nhóm có dùng đều không. Dựa vào đó quyết định giai đoạn 2 |
+| 4 | Nút **"Dùng thử với tài khoản demo"** trên trang Đăng nhập: người xem bấm là vào, không cần xin tài khoản. Tài khoản demo có vai Trưởng nhóm, nếu ai đổi mật khẩu thì app tự đặt lại. **Không** làm mời qua email | Mở link trong cửa sổ ẩn danh, bấm nút demo là vào được; đăng nhập thường vẫn dùng được |
+| 5 | Chuyển dữ liệu (thành viên và vai, loại việc và đơn giá, dự án, hạng mục phạm vi, yêu cầu, nhật ký) vào Supabase, có dữ liệu mẫu tiếng Việt. Phân quyền kiểm tra trong kho dữ liệu (Row Level Security) | Thêm hoặc sửa dữ liệu, tải lại trang vẫn còn; tài khoản thành viên không sửa được phần của trưởng nhóm |
+| 6 | AI thật: tách hạng mục từ văn bản phạm vi dán vào (Gemini) | Dán 2–3 báo giá mẫu; AI tách đúng phần lớn hạng mục, sửa được trước khi chốt |
+| 7 | **Agent kiểm tra tin nhắn:** AI tự dùng công cụ để tra phạm vi đã chốt, số lần sửa đã dùng, đơn giá, các yêu cầu đã báo giá trước đó, rồi mới phân loại và ước tính tiền. Màn hình hiện từng bước agent đã làm. Lưu vào nhật ký, đếm lần sửa, nhãn 🔁 | Dán tin nhắn mẫu: thấy các bước tra cứu và kết quả 4 nhãn; lưu xong thấy trong Chờ duyệt và Nhật ký |
+| 8 | **Trợ lý chat** về dự án: hỏi bằng tiếng Việt, AI tự tra dữ liệu (dự án, yêu cầu, tiền) rồi trả lời | Hỏi "khách nào phát sinh nhiều nhất tháng này?", "tổng tiền đã báo giá?"; câu trả lời khớp dữ liệu |
+| 9 | Thử độ chính xác: bộ 10–15 tin nhắn mẫu đã biết đáp án; so mức suy nghĩ High với Medium. Chia 2 ngày vì giới hạn 20 lượt | Đúng từ 80% trở lên, không có tin "phát sinh" nào bị xếp nhầm thành "miễn phí" |
+| 10 | Hoàn thiện: README giới thiệu (app làm gì, ảnh chụp, link dùng thử, công nghệ, mục "Cách làm" kể quy trình làm app cùng Claude Code), báo rõ khi hết lượt AI, rà bảo mật key | Mở GitHub thấy trang giới thiệu đầy đủ; xác nhận không có key nào trong code |
 
 ## 8. Giai đoạn 2 (chưa làm, chỉ ghi lại)
 - Bảng Kanban hoặc danh sách việc: giao người, hạn chót, kéo thả trạng thái.
 - AI soạn sẵn tin trả lời khách để copy gửi.
+- Mời thành viên qua email (cần dịch vụ gửi email riêng và tên miền).
 - Thống kê theo tháng: tổng phát sinh, tổng đã báo giá, tổng đã thu.
 - Dán ảnh chụp màn hình tin nhắn, tải file PDF/Word hợp đồng.
 
