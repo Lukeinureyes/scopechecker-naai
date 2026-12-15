@@ -170,7 +170,7 @@ h1, h2, h3, p { margin: 0; }
 .user .who { display: flex; flex-direction: column; line-height: 1.25; }
 .user .who b { font-size: 15px; font-weight: 600; }
 .user .who span { font-size: 13px; color: var(--muted); }
-.logout { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 10px; color: var(--ink-2); font-size: 15px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); }
+.logout { background: transparent; cursor: pointer; font-family: inherit; min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 10px; color: var(--ink-2); font-size: 15px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); }
 @media (max-width: 720px) {
   .topbar .inner { gap: 6px 12px; }
   .nav { order: 3; width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }

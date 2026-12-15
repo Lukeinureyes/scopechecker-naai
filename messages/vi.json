@@ -99,7 +99,16 @@
     "back": "← Quay lại đăng nhập",
     "sentTitle": "Đã gửi link vào email",
     "sentSub": "Mở hộp thư của bạn và bấm vào link trong email để đặt mật khẩu mới. Nếu không thấy, hãy xem thư mục Spam.",
-    "openLink": "Bản thử: mở link trong email →"
+    "openLink": "Bản thử: mở link trong email →",
+    "loading": "Đang đăng nhập…",
+    "sending": "Đang gửi…",
+    "errWrong": "Email hoặc mật khẩu không đúng. Hãy thử lại.",
+    "errEmpty": "Hãy nhập email và mật khẩu.",
+    "errTooMany": "Bạn thử quá nhiều lần. Hãy đợi vài phút rồi thử lại.",
+    "errGeneric": "Có lỗi khi kết nối. Hãy thử lại sau ít phút.",
+    "errLink": "Link trong email đã hết hạn hoặc đã được dùng. Hãy bấm \"Quên mật khẩu?\" để nhận link mới.",
+    "notConfigured": "App chưa được nối với Supabase nên chưa đăng nhập được. Cần dán địa chỉ và key Supabase vào phần cài đặt (Environment Variables) trên Vercel.",
+    "demoNote": "Bản thử trên máy: chưa nối Supabase nên bấm Đăng nhập là vào, không kiểm tra mật khẩu."
   },
   "setPassword": {
     "demoLabel": "Bản thử – kiểu màn:",
@@ -118,7 +127,13 @@
     "notYet": "– chưa đạt",
     "ctaInvite": "Lưu mật khẩu và vào app",
     "ctaReset": "Lưu mật khẩu mới",
-    "tip": "Mẹo: dùng một câu ngắn dễ nhớ, ví dụ ba từ ghép lại."
+    "tip": "Mẹo: dùng một câu ngắn dễ nhớ, ví dụ ba từ ghép lại.",
+    "inviteSubGeneric": "Bạn đã được mời vào nhóm. Đặt mật khẩu để bắt đầu dùng app.",
+    "saving": "Đang lưu…",
+    "errGeneric": "Chưa lưu được mật khẩu. Hãy thử lại, hoặc chọn một mật khẩu khác.",
+    "expiredTitle": "Link đã hết hạn",
+    "expiredSub": "Link đặt mật khẩu chỉ dùng được một lần và có hạn sử dụng. Hãy xin link mới.",
+    "expiredCta": "Nhận link mới"
   },
   "home": {
     "title": "Dự án",

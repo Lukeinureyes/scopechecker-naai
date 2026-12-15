@@ -26,6 +26,8 @@ type Store = Data & {
   role: Role;
   setRole: (r: Role) => void;
   user: { name: string; initials: string; email: string };
+  /** Đã đăng nhập thật bằng Supabase (không phải bản thử) */
+  signedIn: boolean;
   updateRequest: (id: string, patch: Partial<Request>) => void;
   addRequests: (list: Request[]) => void;
   updateProject: (id: string, patch: Partial<Project>) => void;
@@ -37,7 +39,9 @@ type Store = Data & {
 
 const Ctx = createContext<Store | null>(null);
 
-export function StoreProvider({ initialRole, children }: { initialRole: Role; children: React.ReactNode }) {
+type AuthUser = { name: string; initials: string; email: string };
+
+export function StoreProvider({ initialRole, authUser, children }: { initialRole: Role; authUser: AuthUser | null; children: React.ReactNode }) {
   const [data, setData] = useState<Data>(fresh);
   const [role, setRoleState] = useState<Role>(initialRole);
   const [loaded, setLoaded] = useState(false);
@@ -68,7 +72,8 @@ export function StoreProvider({ initialRole, children }: { initialRole: Role; ch
       ...data,
       role,
       setRole,
-      user: seed.CURRENT_USERS[role],
+      user: authUser ?? seed.CURRENT_USERS[role],
+      signedIn: Boolean(authUser),
       updateRequest: (id, patch) =>
         setData((d) => ({ ...d, requests: d.requests.map((r) => (r.id === id ? { ...r, ...patch } : r)) })),
       addRequests: (list) => setData((d) => ({ ...d, requests: [...list, ...d.requests] })),
@@ -79,7 +84,7 @@ export function StoreProvider({ initialRole, children }: { initialRole: Role; ch
       setWorkTypes: (workTypes) => setData((d) => ({ ...d, workTypes })),
       resetDemo: () => setData(fresh()),
     }),
-    [data, role, setRole],
+    [data, role, setRole, authUser],
   );
 
   // Chờ đọc xong dữ liệu bấm thử đã lưu rồi mới hiện trang, để các màn không bị nhảy nội dung.

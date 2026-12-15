@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { useStore } from "@/lib/store";
+import { createClient } from "@/lib/supabase/client";
 import { IconLogo } from "./Icons";
 
 /** Nút VI / EN: lưu lựa chọn vào cookie để lần sau mở app vẫn nhớ */
@@ -29,7 +30,13 @@ export function LangSwitch() {
 export default function TopBar({ minimal = false }: { minimal?: boolean }) {
   const t = useTranslations();
   const pathname = usePathname();
-  const { role, setRole, user, requests, resetDemo } = useStore();
+  const { role, setRole, user, signedIn, requests, resetDemo } = useStore();
+  const router = useRouter();
+  const logout = async () => {
+    if (signedIn) await createClient().auth.signOut();
+    router.replace("/login");
+    router.refresh();
+  };
   const pending = requests.filter((r) => r.status === "pending").length;
 
   const items = [
@@ -80,7 +87,7 @@ export default function TopBar({ minimal = false }: { minimal?: boolean }) {
                   <b>{user.name}</b>
                   <span>{t(`common.${role}`)}</span>
                 </span>
-                <Link href="/login" className="logout">{t("common.logout")}</Link>
+                <button type="button" className="logout" onClick={logout}>{t("common.logout")}</button>
               </div>
             )}
           </div>

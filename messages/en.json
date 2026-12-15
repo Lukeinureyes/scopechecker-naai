@@ -99,7 +99,16 @@
     "back": "← Back to log in",
     "sentTitle": "Link sent to your email",
     "sentSub": "Open your inbox and click the link in the email to set a new password. If you cannot find it, check your Spam folder.",
-    "openLink": "Demo: open the link in the email →"
+    "openLink": "Demo: open the link in the email →",
+    "loading": "Logging in…",
+    "sending": "Sending…",
+    "errWrong": "Wrong email or password. Please try again.",
+    "errEmpty": "Please enter your email and password.",
+    "errTooMany": "Too many attempts. Please wait a few minutes and try again.",
+    "errGeneric": "Could not connect. Please try again in a few minutes.",
+    "errLink": "The link in the email has expired or was already used. Click \"Forgot password?\" to get a new one.",
+    "notConfigured": "The app is not connected to Supabase yet, so nobody can log in. The Supabase address and key need to be added to Environment Variables on Vercel.",
+    "demoNote": "Local demo: Supabase is not connected, so Log in opens the app without checking the password."
   },
   "setPassword": {
     "demoLabel": "Demo – screen type:",
@@ -118,7 +127,13 @@
     "notYet": "– not yet",
     "ctaInvite": "Save password and open the app",
     "ctaReset": "Save new password",
-    "tip": "Tip: use a short phrase you can remember, such as three words joined together."
+    "tip": "Tip: use a short phrase you can remember, such as three words joined together.",
+    "inviteSubGeneric": "You have been invited to the team. Set a password to start using the app.",
+    "saving": "Saving…",
+    "errGeneric": "Could not save the password. Please try again, or choose a different password.",
+    "expiredTitle": "This link has expired",
+    "expiredSub": "Password links work only once and for a limited time. Please request a new link.",
+    "expiredCta": "Get a new link"
   },
   "home": {
     "title": "Projects",
