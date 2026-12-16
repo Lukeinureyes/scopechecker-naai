@@ -11,8 +11,8 @@ const LEVELS: Record<string, ThinkingLevel> = {
   high: ThinkingLevel.HIGH,
   xhigh: ThinkingLevel.XHIGH,
 };
-/** Mức suy nghĩ của AI: minimal / low / medium / high / xhigh (mặc định high) */
-export const AI_THINKING_LEVEL: ThinkingLevel = LEVELS[(process.env.AI_THINKING_LEVEL ?? "").toLowerCase()] ?? ThinkingLevel.HIGH;
+/** Mức suy nghĩ của AI: minimal / low / medium / high / xhigh (mặc định low) */
+export const AI_THINKING_LEVEL: ThinkingLevel = LEVELS[(process.env.AI_THINKING_LEVEL ?? "").toLowerCase()] ?? ThinkingLevel.LOW;
 
 export const aiConfigured = () => Boolean(process.env.GEMINI_API_KEY);
 

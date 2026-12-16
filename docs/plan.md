@@ -5,7 +5,7 @@
 - **Cách giải:** thành viên dán tin nhắn của khách vào app. AI so tin nhắn với danh sách hạng mục đã chốt, rồi xếp từng yêu cầu vào một trong bốn loại: miễn phí, phát sinh cần báo giá, mập mờ, hoặc vượt số lần sửa. Trưởng nhóm duyệt quyết định cuối.
 - **Vì sao không dùng Excel:** Excel kèm hỏi AI thủ công vẫn làm được, nhưng phải copy dán nhiều bước nên dễ bị bỏ qua. Ai cũng sửa được phạm vi đã chốt, và khó giữ lịch sử làm bằng chứng. App làm phần này trong một bước bấm, khóa phạm vi lại và ghi nhật ký đầy đủ.
 - **Bản đầu chỉ làm phần kiểm tra phạm vi và nhật ký yêu cầu.** Bảng Kanban để giai đoạn sau, tạm thời dùng Trello hoặc công cụ đang có.
-- **Công nghệ:** Next.js (khung làm app web), Supabase (kho dữ liệu và đăng nhập), Vercel (đưa app lên mạng), **Gemini API gói miễn phí, model Gemini 4 Hydrogen, mức suy nghĩ High** (phần AI). Ý tưởng ban đầu là Claude API, nhưng đã đổi sang Gemini vì muốn dùng miễn phí.
+- **Công nghệ:** Next.js (khung làm app web), Supabase (kho dữ liệu và đăng nhập), Vercel (đưa app lên mạng), **Gemini API gói miễn phí, model Gemini 4 Hydrogen, mức suy nghĩ Low** (phần AI; ban đầu chọn High, đổi sang Low ngày 16/12/2026). Ý tưởng ban đầu là Claude API, nhưng đã đổi sang Gemini vì muốn dùng miễn phí.
 
 ## 2. Các quyết định đã chốt (từ phỏng vấn)
 | # | Câu hỏi | Chốt |
@@ -24,7 +24,7 @@
 | 12 | Ảnh chụp | Bản đầu chỉ dán chữ |
 | 13 | Khách đồng ý trả thêm | Giữ nguyên phạm vi gốc. Việc đã báo giá chỉ nằm trong nhật ký. AI vẫn được xem các việc "Khách đồng ý" như thông tin tham khảo, để không báo phát sinh trùng lần nữa |
 | 14 | Ngôn ngữ | Giao diện có nút chuyển tiếng Việt / tiếng Anh. AI luôn giải thích bằng tiếng Việt |
-| 15 | AI dùng | Gemini 4 Hydrogen (`gemini-4-hydrogen`), gói miễn phí của Google AI Studio, mức suy nghĩ High. Gói Gemini Plus đang có **không** kèm API; khóa API tạo riêng trong AI Studio |
+| 15 | AI dùng | Gemini 4 Hydrogen (`gemini-4-hydrogen`), gói miễn phí của Google AI Studio, mức suy nghĩ Low (đổi từ High ngày 16/12/2026). Gói Gemini Plus đang có **không** kèm API; khóa API tạo riêng trong AI Studio |
 
 ## 3. Các màn hình
 Bản thiết kế bấm thử: https://claude.ai/artifact/STuoTvhMz9oZVGwkCUSbFq
@@ -72,12 +72,12 @@ Bản thiết kế bấm thử: https://claude.ai/artifact/STuoTvhMz9oZVGwkCUSbF
 Quyền được kiểm tra ở **kho dữ liệu**, không chỉ bằng cách ẩn nút trên giao diện. Vì vậy dù thành viên có cố tình gọi trực tiếp vào hệ thống thì cũng không sửa được. Supabase gọi cơ chế này là Row Level Security.
 
 ## 6. Cách AI hoạt động (giải thích đơn giản)
-- Model: **Gemini 4 Hydrogen**, gói miễn phí. Tên model và mức suy nghĩ (low / medium / high / xhigh, mặc định high) là **cài đặt**, không viết cứng trong code. Phần gọi AI được viết gọn ở một chỗ, để sau này muốn đổi sang Gemini trả phí hoặc Claude thì chỉ sửa chỗ đó.
+- Model: **Gemini 4 Hydrogen**, gói miễn phí. Tên model và mức suy nghĩ (low / medium / high / xhigh, mặc định low) là **cài đặt**, không viết cứng trong code. Phần gọi AI được viết gọn ở một chỗ, để sau này muốn đổi sang Gemini trả phí hoặc Claude thì chỉ sửa chỗ đó.
 - Khóa bí mật dùng để gọi AI **chỉ nằm trên máy chủ** (Vercel), không bao giờ gửi xuống trình duyệt.
 - Mỗi lần kiểm tra, app gửi cho AI: danh sách hạng mục đã chốt (kèm số lần sửa còn lại), danh sách loại việc, các việc "Khách đồng ý" trước đó và tin nhắn mới. AI trả về theo **mẫu cố định** (tách yêu cầu, gắn nhãn, nêu lý do, ước tính giờ). App tự tính tiền bằng giờ nhân đơn giá, không để AI làm phép tính.
 - AI được dặn: **nếu không chắc chắn thì chọn ⚠️ Mập mờ, không được đoán là miễn phí**.
 - **Giới hạn của gói miễn phí:** có số lượt mỗi phút và mỗi ngày (hết lượt thì phải chờ đến khoảng 14–15 giờ chiều giờ Việt Nam hôm sau mới dùng lại). Số lượt chính xác xem trong AI Studio. Khi hết lượt, app báo rõ "Đã hết lượt AI hôm nay, thử lại sau" chứ không báo lỗi khó hiểu.
-- Mức High tốn nhiều lượng chữ hơn. Ở bước 9 sẽ so High với Medium và Low trên cùng bộ đề; nếu kết quả bằng nhau thì hạ mức để tiết kiệm lượt.
+- Mức càng cao càng tốn lượng chữ và chạy lâu hơn. Đang dùng Low. Ở bước 9 sẽ so Low với Medium và High trên cùng bộ đề; nếu mức cao hơn đúng hơn rõ rệt thì cân nhắc nâng mức.
 - App lưu lại số lượng chữ mỗi lần kiểm tra tốn, để biết lúc nào sắp chạm giới hạn.
 - **Riêng tư:** theo trang của Google, nội dung gửi qua gói miễn phí có thể được Google dùng để cải thiện sản phẩm. Nên báo cho nhóm biết, và tránh dán thông tin nhạy cảm như số tài khoản hay CCCD. Muốn tránh hẳn thì chuyển sang gói trả phí.
 
@@ -98,7 +98,7 @@ Mỗi bước xong đều đưa lên mạng (Vercel) để bạn tự mở và t
 | 6 | AI thật: tách hạng mục từ văn bản phạm vi dán vào (Gemini) | Dán 2–3 báo giá mẫu; AI tách đúng phần lớn hạng mục, sửa được trước khi chốt |
 | 7 | **Agent kiểm tra tin nhắn:** AI tự dùng công cụ để tra phạm vi đã chốt, số lần sửa đã dùng, đơn giá, các yêu cầu đã báo giá trước đó, rồi mới phân loại và ước tính tiền. Màn hình hiện từng bước agent đã làm. Lưu vào nhật ký, đếm lần sửa, nhãn 🔁 | Dán tin nhắn mẫu: thấy các bước tra cứu và kết quả 4 nhãn; lưu xong thấy trong Chờ duyệt và Nhật ký |
 | 8 | **Trợ lý chat** về dự án: hỏi bằng tiếng Việt, AI tự tra dữ liệu (dự án, yêu cầu, tiền) rồi trả lời | Hỏi "khách nào phát sinh nhiều nhất tháng này?", "tổng tiền đã báo giá?"; câu trả lời khớp dữ liệu |
-| 9 | Thử độ chính xác: bộ 10–15 tin nhắn mẫu đã biết đáp án; so mức suy nghĩ High với Medium. Chia 2 ngày vì giới hạn 20 lượt | Đúng từ 80% trở lên, không có tin "phát sinh" nào bị xếp nhầm thành "miễn phí" |
+| 9 | Thử độ chính xác: bộ 10–15 tin nhắn mẫu đã biết đáp án; so mức suy nghĩ Low với Medium và High. Chia 2 ngày vì giới hạn 20 lượt | Đúng từ 80% trở lên, không có tin "phát sinh" nào bị xếp nhầm thành "miễn phí" |
 | 10 | Hoàn thiện: README giới thiệu (app làm gì, ảnh chụp, link dùng thử, công nghệ, mục "Cách làm" kể quy trình làm app cùng Claude Code), báo rõ khi hết lượt AI, rà bảo mật key | Mở GitHub thấy trang giới thiệu đầy đủ; xác nhận không có key nào trong code |
 
 ## 8. Giai đoạn 2 (chưa làm, chỉ ghi lại)
