@@ -10,7 +10,8 @@ import type { Member, Role, WorkType } from "@/lib/types";
 export default function SettingsPage() {
   const t = useTranslations("settings");
   const tc = useTranslations("common");
-  const { role, user, members, setMembers, workTypes, setWorkTypes } = useStore();
+  const { role, user, signedIn, members, setMembers, workTypes, setWorkTypes, resetDemo } = useStore();
+  const [resetState, setResetState] = useState<"idle" | "busy" | "done" | "fail">("idle");
   const [tab, setTab] = useState<"members" | "rates">("members");
   const [email, setEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<Role>("member");
@@ -51,6 +52,18 @@ export default function SettingsPage() {
     setWorkTypes(rates.filter((r) => r.name.trim()).map((r) => ({ id: r.id, name: r.name.trim(), rate: Math.max(0, Number(r.rate) || 0) })));
     setSaved(true);
   };
+  const reset = async () => {
+    if (!window.confirm(t("resetConfirm"))) return;
+    setResetState("busy");
+    const ok = await resetDemo();
+    setResetState(ok ? "done" : "fail");
+  };
+  // Sau khi đặt lại, bảng đơn giá trên màn hình cũng về như ban đầu
+  const [seenTypes, setSeenTypes] = useState(workTypes);
+  if (seenTypes !== workTypes && resetState === "done") {
+    setSeenTypes(workTypes);
+    setRates(workTypes.map((w) => ({ ...w, rate: String(w.rate) })));
+  }
 
   return (
     <main className="container">
@@ -62,6 +75,12 @@ export default function SettingsPage() {
 
       {tab === "members" && (
         <div className="stack" style={{ gap: 20 }}>
+          {signedIn ? (
+            <section className="card stack" style={{ padding: "20px 24px", gap: 8 }}>
+              <h2 style={{ fontSize: 19 }}>{t("addTitle")}</h2>
+              <p style={{ fontSize: 15, color: "var(--ink-2)" }}>{t("addHint")}</p>
+            </section>
+          ) : (
           <form className="card stack" style={{ padding: "20px 24px", gap: 14 }} onSubmit={invite}>
             <h2 style={{ fontSize: 19 }}>{t("inviteTitle")}</h2>
             <div className="row" style={{ alignItems: "flex-end" }}>
@@ -81,6 +100,7 @@ export default function SettingsPage() {
             {msg && <p className={msg.ok ? "toast" : "error"} role="status">{msg.text}</p>}
             <span className="hint">{t("inviteHint")}</span>
           </form>
+          )}
 
           <div className="table-wrap" style={{ borderRadius: 16 }}>
             <table className="table" style={{ minWidth: 820 }}>
@@ -96,12 +116,13 @@ export default function SettingsPage() {
               <tbody>
                 {members.map((m) => {
                   const self = m.email === user.email;
+                  const fixed = self || Boolean(m.protected);
                   return (
                     <tr key={m.id}>
                       <th scope="row" style={{ padding: "12px 16px", verticalAlign: "middle" }}>{m.name || t("invitedName")}</th>
                       <td style={{ padding: "12px 16px", verticalAlign: "middle", color: "var(--ink-2)" }}>{m.email}</td>
                       <td style={{ padding: "12px 16px", verticalAlign: "middle" }}>
-                        {self ? <span style={{ fontWeight: 500 }}>{tc(m.role)}</span> : (
+                        {fixed ? <span style={{ fontWeight: 500 }}>{tc(m.role)}</span> : (
                           <select className="select sm" style={{ width: "auto" }} aria-label={t("roleOf", { name: m.name || m.email })} value={m.role} onChange={(e) => patchMember(m.id, { role: e.target.value as Role })}>
                             <option value="member">{tc("member")}</option>
                             <option value="leader">{tc("leader")}</option>
@@ -111,6 +132,7 @@ export default function SettingsPage() {
                       <td style={{ padding: "12px 16px", verticalAlign: "middle" }}><span className={`st s-${m.status}`}>{t(`st.${m.status}`)}</span></td>
                       <td style={{ padding: "12px 16px", verticalAlign: "middle" }}>
                         {self ? <span className="hint">{t("you")}</span>
+                          : m.protected ? <span className="hint">{t("mainAccount")}</span>
                           : m.status === "active" ? <button type="button" className="btn-danger-outline" onClick={() => patchMember(m.id, { status: "locked" })}>{t("lock")}</button>
                           : m.status === "locked" ? <button type="button" className="btn btn-secondary btn-small" onClick={() => patchMember(m.id, { status: "active" })}>{t("unlock")}</button>
                           : <button type="button" className="btn btn-secondary btn-small" onClick={() => setMembers(members.filter((x) => x.id !== m.id))}>{t("cancel")}</button>}
@@ -122,6 +144,20 @@ export default function SettingsPage() {
             </table>
           </div>
         </div>
+      )}
+
+      {tab === "members" && signedIn && (
+        <section className="card stack" style={{ padding: "20px 24px", gap: 10, marginTop: 20 }}>
+          <h2 style={{ fontSize: 19 }}>{t("resetTitle")}</h2>
+          <p style={{ fontSize: 15, color: "var(--ink-2)" }}>{t("resetSub")}</p>
+          <div className="row">
+            <button type="button" className="btn btn-secondary" onClick={reset} disabled={resetState === "busy"}>
+              {resetState === "busy" ? t("resetting") : t("resetButton")}
+            </button>
+            {resetState === "done" && <span role="status" style={{ fontSize: 15, fontWeight: 600, color: "#166534" }}>{t("resetDone")}</span>}
+            {resetState === "fail" && <span role="alert" className="error">{t("resetFail")}</span>}
+          </div>
+        </section>
       )}
 
       {tab === "rates" && (

@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { StoreProvider } from "@/lib/store";
-import { getAuthUser } from "@/lib/supabase/server";
+import { getAuthUser, loadRemote } from "@/lib/supabase/server";
 import "./globals.css";
 
 const font = Be_Vietnam_Pro({
@@ -25,11 +25,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = await getLocale();
   const role = (await cookies()).get("sc_role")?.value === "member" ? "member" : "leader";
   const authUser = await getAuthUser();
+  const remote = await loadRemote(authUser);
   return (
     <html lang={locale} className={font.variable}>
       <body>
         <NextIntlClientProvider>
-          <StoreProvider initialRole={role} authUser={authUser}>{children}</StoreProvider>
+          {/* key: đổi tài khoản (đăng nhập / đăng xuất) thì tải lại kho dữ liệu từ đầu */}
+          <StoreProvider key={authUser?.id ?? "local"} initialRole={role} authUser={authUser} remote={remote}>{children}</StoreProvider>
         </NextIntlClientProvider>
       </body>
     </html>

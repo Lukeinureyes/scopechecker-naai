@@ -1,5 +1,5 @@
-// Các kiểu dữ liệu dùng chung. Ở bước này dữ liệu là dữ liệu giả (src/lib/mock-data.ts);
-// các bước sau sẽ lấy cùng kiểu dữ liệu này từ kho dữ liệu thật.
+// Các kiểu dữ liệu dùng chung. Khi chạy thử trên máy (chưa nối Supabase) dữ liệu lấy từ src/lib/mock-data.ts;
+// khi đã đăng nhập thật, cùng kiểu dữ liệu này được đọc từ Supabase (src/lib/remote.ts).
 
 export type Role = "leader" | "member";
 
@@ -64,6 +64,10 @@ export type Member = {
   email: string;
   role: Role;
   status: "active" | "locked" | "invited";
+  /** Tài khoản chính hoặc tài khoản demo: không ai khóa hay đổi vai được */
+  protected?: boolean;
+  /** Tài khoản đăng nhập gắn với dòng này (trống với thành viên mẫu) */
+  userId?: string | null;
 };
 
 /** Kết quả AI trả về khi kiểm tra một tin nhắn (chưa lưu) */

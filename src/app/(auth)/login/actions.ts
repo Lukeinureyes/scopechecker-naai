@@ -27,7 +27,10 @@ async function signInDemo(): Promise<{ ok: boolean }> {
 
   const supabase = await createClient();
   const first = await supabase.auth.signInWithPassword({ email, password });
-  if (!first.error) return { ok: true };
+  if (!first.error) {
+    await ensureDemoLeader(first.data.user?.id, email);
+    return { ok: true };
+  }
 
   const admin = createAdminClient();
   if (!admin) return { ok: false };
@@ -47,5 +50,22 @@ async function signInDemo(): Promise<{ ok: boolean }> {
   if (fix.error) return { ok: false };
 
   const second = await supabase.auth.signInWithPassword({ email, password });
-  return { ok: !second.error };
+  if (second.error) return { ok: false };
+  await ensureDemoLeader(second.data.user?.id, email);
+  return { ok: true };
+}
+
+/**
+ * Tài khoản demo luôn là Trưởng nhóm đang hoạt động và được bảo vệ (không ai khóa hay đổi vai được),
+ * để người xem thử thấy đủ mọi chức năng. Lỗi ở đây (ví dụ kho dữ liệu chưa cài bảng) thì bỏ qua.
+ */
+async function ensureDemoLeader(userId: string | undefined, email: string) {
+  const admin = createAdminClient();
+  if (!admin || !userId) return;
+  try {
+    const { error } = await admin
+      .from("members")
+      .upsert({ user_id: userId, name: "Demo", email, role: "leader", status: "active", protected: true }, { onConflict: "user_id" });
+    if (error) console.error("Không cập nhật được thành viên demo:", error.message);
+  } catch {}
 }

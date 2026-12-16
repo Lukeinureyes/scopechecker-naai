@@ -49,7 +49,7 @@ export default function TopBar({ minimal = false }: { minimal?: boolean }) {
 
   return (
     <>
-      {!minimal && (
+      {!minimal && !signedIn && (
         <div className="demo-strip">
           <div className="inner" role="group" aria-label={t("common.demo")}>
             <span className="lbl">{t("common.demo")}</span>
@@ -58,7 +58,7 @@ export default function TopBar({ minimal = false }: { minimal?: boolean }) {
               <button type="button" aria-pressed={role === "member"} onClick={() => setRole("member")}>{t("common.member")}</button>
             </div>
             <span className="note2">{t("common.demoNote")}</span>
-            <button type="button" className="reset" onClick={resetDemo}>{t("common.resetDemo")}</button>
+            <button type="button" className="reset" onClick={() => void resetDemo()}>{t("common.resetDemo")}</button>
           </div>
         </div>
       )}

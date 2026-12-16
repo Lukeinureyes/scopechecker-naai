@@ -24,7 +24,10 @@
     "demoNote": "This strip is only in the demo, not in the real app.",
     "resetDemo": "Reset sample data",
     "notFound": "This page could not be found.",
-    "toHome": "Back to projects"
+    "toHome": "Back to projects",
+    "saveError": "Your last change was not saved. Reload the page to see the latest data.",
+    "reload": "Reload page",
+    "dismiss": "Close"
   },
   "nav": {
     "home": "Projects",
@@ -338,6 +341,22 @@
     "saved": "Saved",
     "nameOf": "Name of work type {name}",
     "rateOf": "Rate for {name}",
-    "delOf": "Delete {name}"
+    "delOf": "Delete {name}",
+    "addTitle": "Add members",
+    "addHint": "This sample app doesn't send email invites yet. People given an account in Supabase appear in the list below as Members.",
+    "mainAccount": "Main account",
+    "resetTitle": "Reset sample data",
+    "resetSub": "Everyone trying the app shares one set of data. This button clears changes and restores the sample projects, requests, rates and members.",
+    "resetButton": "Reset sample data",
+    "resetting": "Resetting…",
+    "resetConfirm": "Clear all changes and restore the sample data?",
+    "resetDone": "Sample data restored.",
+    "resetFail": "Couldn't reset. Try again in a few minutes."
+  },
+  "access": {
+    "noneTitle": "This account can't use the app yet",
+    "noneSub": "This account is locked or hasn't been added to the team. Ask your team lead to check.",
+    "errorTitle": "Couldn't load data",
+    "errorSub": "The data could not be read from the database. Try reloading in a few minutes; if it still fails, the database may not be fully set up yet."
   }
 }

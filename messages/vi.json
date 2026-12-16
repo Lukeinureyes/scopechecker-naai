@@ -24,7 +24,10 @@
     "demoNote": "Dải này chỉ có trong bản thử, app thật không có.",
     "resetDemo": "Đặt lại dữ liệu mẫu",
     "notFound": "Không tìm thấy trang này.",
-    "toHome": "Về trang dự án"
+    "toHome": "Về trang dự án",
+    "saveError": "Chưa lưu được thay đổi vừa rồi. Tải lại trang để xem dữ liệu mới nhất.",
+    "reload": "Tải lại trang",
+    "dismiss": "Đóng"
   },
   "nav": {
     "home": "Dự án",
@@ -338,6 +341,22 @@
     "saved": "Đã lưu",
     "nameOf": "Tên loại việc {name}",
     "rateOf": "Đơn giá của {name}",
-    "delOf": "Xóa {name}"
+    "delOf": "Xóa {name}",
+    "addTitle": "Thêm thành viên",
+    "addHint": "Bản mẫu này chưa gửi lời mời qua email. Người mới được tạo tài khoản trong Supabase sẽ tự hiện trong danh sách dưới đây với vai Thành viên.",
+    "mainAccount": "Tài khoản chính",
+    "resetTitle": "Đặt lại dữ liệu mẫu",
+    "resetSub": "Mọi người xem thử dùng chung một bộ dữ liệu. Nút này xóa các thay đổi và đưa dự án, yêu cầu, đơn giá, thành viên mẫu về như ban đầu.",
+    "resetButton": "Đặt lại dữ liệu mẫu",
+    "resetting": "Đang đặt lại…",
+    "resetConfirm": "Xóa mọi thay đổi và đưa dữ liệu mẫu về như ban đầu?",
+    "resetDone": "Đã đặt lại dữ liệu mẫu.",
+    "resetFail": "Chưa đặt lại được. Thử lại sau ít phút."
+  },
+  "access": {
+    "noneTitle": "Tài khoản chưa dùng được app",
+    "noneSub": "Tài khoản này đã bị khóa hoặc chưa được thêm vào nhóm. Hãy nhờ trưởng nhóm kiểm tra.",
+    "errorTitle": "Chưa tải được dữ liệu",
+    "errorSub": "Không đọc được dữ liệu từ kho dữ liệu. Thử tải lại trang sau ít phút; nếu vẫn lỗi, kho dữ liệu có thể chưa được cài đặt xong."
   }
 }
