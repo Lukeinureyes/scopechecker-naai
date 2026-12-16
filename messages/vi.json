@@ -392,7 +392,10 @@
     "resetting": "Đang đặt lại…",
     "resetConfirm": "Xóa mọi thay đổi và đưa dữ liệu mẫu về như ban đầu?",
     "resetDone": "Đã đặt lại dữ liệu mẫu.",
-    "resetFail": "Chưa đặt lại được. Thử lại sau ít phút."
+    "resetFail": "Chưa đặt lại được. Thử lại sau ít phút.",
+    "evalTitle": "Thử độ chính xác của AI",
+    "evalSub": "Chạy bộ 10 tin nhắn mẫu có đáp án để xem agent kiểm tra tin nhắn đúng đến đâu.",
+    "evalOpen": "Mở trang thử"
   },
   "access": {
     "noneTitle": "Tài khoản chưa dùng được app",
@@ -449,6 +452,69 @@
       "this_month": "tháng này",
       "last_30_days": "30 ngày qua",
       "all": "mọi thời gian"
+    }
+  },
+  "eval": {
+    "title": "Thử độ chính xác của AI",
+    "sub": "Bộ 10 tin nhắn mẫu đã biết đáp án đúng. App gửi từng tin cho agent kiểm tra tin nhắn rồi tự chấm điểm. Agent dùng bản cố định của dữ liệu mẫu, nên kết quả không phụ thuộc việc ai đó đã bấm duyệt hay đặt lại dữ liệu.",
+    "config": "Model: {model} · Mức suy nghĩ: {level}",
+    "back": "← Cài đặt",
+    "toHome": "Về trang dự án",
+    "noAccess": "Chỉ trưởng nhóm mới chạy được bộ thử.",
+    "noAccessSub": "Mỗi lần chạy tốn lượt AI chung của cả nhóm.",
+    "summaryLabel": "Kết quả bộ thử",
+    "statDone": "Đã chạy",
+    "statDoneVal": "{n}/{total} tin",
+    "statCorrect": "Yêu cầu đúng nhãn",
+    "statCorrectVal": "{n}/{total} ({pct}%)",
+    "statExact": "Tin đúng hoàn toàn",
+    "statPaid": "Việc phải báo giá bị xếp thành miễn phí",
+    "verdict": "Kết luận",
+    "verdicts": {
+      "pass": "Đạt",
+      "fail": "Chưa đạt",
+      "pending": "Chưa chạy xong"
+    },
+    "goal": "Mục tiêu: đúng nhãn từ 80% trở lên (trên {total} yêu cầu) và không có việc phải báo giá nào bị xếp thành miễn phí.",
+    "run": "Chạy bộ thử",
+    "resume": "Chạy tiếp ({n} tin còn lại)",
+    "stop": "Dừng",
+    "clear": "Xóa kết quả",
+    "rerun": "Chạy lại tin này",
+    "confirmRun": "Chạy {n} tin sẽ dùng khoảng {calls} lượt AI (cả nhóm có 20 lượt mỗi ngày). Tiếp tục?",
+    "confirmClear": "Xóa toàn bộ kết quả đã chạy?",
+    "callsUsed": "Đã dùng {n} lượt AI cho bộ thử.",
+    "running": "Đang chạy tin {n}… (khoảng 10–60 giây)",
+    "waiting": "Đợi {s} giây trước tin tiếp theo (giới hạn 5 lượt AI mỗi phút)…",
+    "stopped": "Đã dừng. Kết quả đã chạy được giữ lại.",
+    "storedNote": "Kết quả được lưu trên trình duyệt này. Hết lượt AI hôm nay thì mai bấm Chạy tiếp.",
+    "caseTitle": "Tin {n}",
+    "st": {
+      "pending": "Chưa chạy",
+      "running": "Đang chạy",
+      "ok": "Đúng",
+      "partial": "Đúng một phần",
+      "wrong": "Sai"
+    },
+    "expected": "Đáp án đúng",
+    "why": "Vì sao",
+    "got": "AI trả lời",
+    "notRun": "Chưa chạy tin này.",
+    "noAnswers": "AI không tách ra yêu cầu nào.",
+    "paidAsFree": "Việc phải báo giá bị xếp thành miễn phí.",
+    "ranAt": "Chạy lúc {time}",
+    "calls": "{n} lượt AI",
+    "aiRef": "Mã lỗi để báo cho người làm app: {ref}",
+    "ai": {
+      "noAccess": "Chỉ trưởng nhóm đã đăng nhập mới chạy được bộ thử.",
+      "noAiLocal": "Bản thử trên máy chưa có AI. Hãy chạy bộ thử trên link Vercel.",
+      "unknownCase": "Không tìm thấy tin nhắn mẫu này. Tải lại trang rồi thử lại.",
+      "noKey": "AI chưa được cài đặt (chưa có key AI hoặc key không đúng).",
+      "quota": "Đã hết lượt AI miễn phí hôm nay. Kết quả đã chạy được giữ lại; khoảng 14–15 giờ chiều (giờ Việt Nam) có lượt mới, bấm Chạy tiếp.",
+      "rate": "AI đang nhận quá nhiều yêu cầu cùng lúc. Đợi khoảng 1 phút rồi bấm Chạy tiếp.",
+      "busy": "Máy chủ AI đang bận (app đã tự thử lại). Thử lại sau vài phút bằng nút Chạy tiếp.",
+      "bad": "AI trả lời không đúng khuôn. Bấm Chạy tiếp để thử lại tin này.",
+      "generic": "Chưa gọi được AI. Thử lại sau ít phút."
     }
   }
 }

@@ -98,7 +98,7 @@ Mỗi bước xong đều đưa lên mạng (Vercel) để bạn tự mở và t
 | 6 | AI thật: tách hạng mục từ văn bản phạm vi dán vào (Gemini) | Dán 2–3 báo giá mẫu; AI tách đúng phần lớn hạng mục, sửa được trước khi chốt |
 | 7 | **Agent kiểm tra tin nhắn:** AI tự dùng công cụ để tra phạm vi đã chốt, số lần sửa đã dùng, đơn giá, các yêu cầu đã báo giá trước đó, rồi mới phân loại và ước tính tiền. Màn hình hiện từng bước agent đã làm. Lưu vào nhật ký, đếm lần sửa, nhãn 🔁 | Dán tin nhắn mẫu: thấy các bước tra cứu và kết quả 4 nhãn; lưu xong thấy trong Chờ duyệt và Nhật ký |
 | 8 | **Trợ lý chat** về dự án: hỏi bằng tiếng Việt, AI tự tra dữ liệu (dự án, yêu cầu, tiền) rồi trả lời | Hỏi "khách nào phát sinh nhiều nhất tháng này?", "tổng tiền đã báo giá?"; câu trả lời khớp dữ liệu |
-| 9 | Thử độ chính xác: bộ 10–15 tin nhắn mẫu đã biết đáp án; so mức suy nghĩ Low với Medium và High. Chia 2 ngày vì giới hạn 20 lượt | Đúng từ 80% trở lên, không có tin "phát sinh" nào bị xếp nhầm thành "miễn phí" |
+| 9 | Thử độ chính xác: trang **"Thử độ chính xác"** (chỉ trưởng nhóm) chạy bộ 10 tin nhắn mẫu đã biết đáp án và tự chấm điểm. Chỉ thử mức Low (đổi ngày 16/12/2026: mỗi tin tốn khoảng 2 lượt AI, 20 lượt/ngày chỉ đủ 1 mức/ngày). Kết quả được lưu, hết lượt thì hôm sau chạy tiếp | Đúng từ 80% trở lên, không có tin "phát sinh" nào bị xếp nhầm thành "miễn phí" |
 | 10 | Hoàn thiện: README giới thiệu (app làm gì, ảnh chụp, link dùng thử, công nghệ, mục "Cách làm" kể quy trình làm app cùng Claude Code), báo rõ khi hết lượt AI, rà bảo mật key | Mở GitHub thấy trang giới thiệu đầy đủ; xác nhận không có key nào trong code |
 
 ## 8. Giai đoạn 2 (chưa làm, chỉ ghi lại)

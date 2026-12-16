@@ -160,6 +160,16 @@ export default function SettingsPage() {
         </section>
       )}
 
+      {tab === "members" && (
+        <section className="card stack" style={{ padding: "20px 24px", gap: 10, marginTop: 20 }}>
+          <h2 style={{ fontSize: 19 }}>{t("evalTitle")}</h2>
+          <p style={{ fontSize: 15, color: "var(--ink-2)" }}>{t("evalSub")}</p>
+          <div className="row">
+            <Link href="/eval" className="btn btn-secondary">{t("evalOpen")}</Link>
+          </div>
+        </section>
+      )}
+
       {tab === "rates" && (
         <section className="card stack" style={{ padding: "20px 24px", maxWidth: 760 }}>
           <div>

@@ -392,7 +392,10 @@
     "resetting": "Resetting…",
     "resetConfirm": "Clear all changes and restore the sample data?",
     "resetDone": "Sample data restored.",
-    "resetFail": "Couldn't reset. Try again in a few minutes."
+    "resetFail": "Couldn't reset. Try again in a few minutes.",
+    "evalTitle": "AI accuracy test",
+    "evalSub": "Run 10 sample messages with known answers to see how accurate the message-check agent is.",
+    "evalOpen": "Open the test page"
   },
   "access": {
     "noneTitle": "This account can't use the app yet",
@@ -449,6 +452,69 @@
       "this_month": "this month",
       "last_30_days": "last 30 days",
       "all": "all time"
+    }
+  },
+  "eval": {
+    "title": "AI accuracy test",
+    "sub": "A set of 10 sample messages with known correct answers. The app sends each one to the message-check agent and scores the result. The agent uses a fixed copy of the sample data, so results do not depend on anyone approving requests or resetting data.",
+    "config": "Model: {model} · Thinking level: {level}",
+    "back": "← Settings",
+    "toHome": "Back to projects",
+    "noAccess": "Only the team lead can run the test set.",
+    "noAccessSub": "Each run uses the team's shared AI quota.",
+    "summaryLabel": "Test results",
+    "statDone": "Run",
+    "statDoneVal": "{n}/{total} messages",
+    "statCorrect": "Requests labelled correctly",
+    "statCorrectVal": "{n}/{total} ({pct}%)",
+    "statExact": "Messages fully correct",
+    "statPaid": "Billable work labelled as free",
+    "verdict": "Verdict",
+    "verdicts": {
+      "pass": "Pass",
+      "fail": "Not yet",
+      "pending": "Not finished"
+    },
+    "goal": "Goal: at least 80% of labels correct (out of {total} requests) and no billable work labelled as free.",
+    "run": "Run test set",
+    "resume": "Continue ({n} messages left)",
+    "stop": "Stop",
+    "clear": "Clear results",
+    "rerun": "Run this message again",
+    "confirmRun": "Running {n} messages uses about {calls} AI calls (the team has 20 per day). Continue?",
+    "confirmClear": "Clear all results?",
+    "callsUsed": "{n} AI calls used for the test set.",
+    "running": "Running message {n}… (about 10–60 seconds)",
+    "waiting": "Waiting {s} seconds before the next message (limit: 5 AI calls per minute)…",
+    "stopped": "Stopped. Results so far are kept.",
+    "storedNote": "Results are saved in this browser. If today's AI quota runs out, press Continue tomorrow.",
+    "caseTitle": "Message {n}",
+    "st": {
+      "pending": "Not run",
+      "running": "Running",
+      "ok": "Correct",
+      "partial": "Partly correct",
+      "wrong": "Wrong"
+    },
+    "expected": "Correct answer",
+    "why": "Why",
+    "got": "AI answer",
+    "notRun": "This message has not been run.",
+    "noAnswers": "The AI found no requests.",
+    "paidAsFree": "Billable work was labelled as free.",
+    "ranAt": "Run at {time}",
+    "calls": "{n} AI calls",
+    "aiRef": "Error code to give the app maker: {ref}",
+    "ai": {
+      "noAccess": "Only a signed-in team lead can run the test set.",
+      "noAiLocal": "The local preview has no AI. Run the test set on the Vercel link.",
+      "unknownCase": "This sample message was not found. Reload the page and try again.",
+      "noKey": "AI is not set up (no AI key, or the key is wrong).",
+      "quota": "Today's free AI quota is used up. Results so far are kept; new calls arrive around 2–3 pm Vietnam time, then press Continue.",
+      "rate": "The AI is receiving too many requests at once. Wait about 1 minute, then press Continue.",
+      "busy": "The AI server is busy (the app already retried). Try again in a few minutes with Continue.",
+      "bad": "The AI answered in the wrong format. Press Continue to retry this message.",
+      "generic": "Could not reach the AI. Try again in a few minutes."
     }
   }
 }

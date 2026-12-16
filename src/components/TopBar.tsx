@@ -45,7 +45,7 @@ export default function TopBar({ minimal = false }: { minimal?: boolean }) {
     { id: "approvals", href: "/approvals", match: (p: string) => p.startsWith("/approvals"), badge: pending },
     { id: "pipeline", href: "/pipeline", match: (p: string) => p.startsWith("/pipeline") || p.startsWith("/requests") },
     { id: "assistant", href: "/assistant", match: (p: string) => p.startsWith("/assistant") },
-    { id: "settings", href: "/settings", match: (p: string) => p.startsWith("/settings") },
+    { id: "settings", href: "/settings", match: (p: string) => p.startsWith("/settings") || p.startsWith("/eval") },
   ].filter((n) => role === "leader" || n.id !== "settings");
 
   // Trên điện thoại menu cuộn ngang: tự cuộn để mục đang mở luôn nhìn thấy được
