@@ -18,6 +18,7 @@ Scope Checker biến việc đó thành một bước rõ ràng: **dán tin nh�
 
 | | |
 |---|---|
+| ![Danh sách dự án](docs/screenshots/du-an.png) | **Danh sách dự án.** Mỗi dự án hiện khách, trạng thái phạm vi (Nháp / Đã chốt) và số yêu cầu đang chờ duyệt. Phạm vi được dán từ báo giá, AI tách thành hạng mục, trưởng nhóm sửa rồi chốt; mỗi hạng mục có số lần sửa miễn phí. |
 | ![Kiểm tra tin nhắn](docs/screenshots/kiem-tra-tin-nhan.png) | **Kiểm tra tin nhắn bằng AI agent.** Dán nguyên tin nhắn của khách. Agent tự gọi công cụ tra phạm vi, đơn giá và các yêu cầu cũ, rồi tách thành từng yêu cầu có nhãn, lý do, hạng mục liên quan, số giờ và số tiền. Màn hình hiện từng bước agent đã làm và số lượt AI đã dùng. |
 | ![Chờ duyệt](docs/screenshots/cho-duyet.png) | **Trưởng nhóm duyệt.** Sửa nhãn, loại việc và số giờ (tiền tự tính lại), rồi chọn *Làm miễn phí*, *Đã báo giá* hoặc *Cần hỏi lại khách*. Duyệt "làm miễn phí" một yêu cầu sửa thì app tự cộng số lần sửa đã dùng của hạng mục. |
 | ![Pipeline](docs/screenshots/pipeline.png) | **Pipeline yêu cầu.** Theo dõi từng yêu cầu từ lúc chờ duyệt, báo giá cho đến khi khách đồng ý, kèm tổng tiền đang chờ khách trả lời và tổng tiền sẽ thu thêm. |
