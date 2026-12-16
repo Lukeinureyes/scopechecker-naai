@@ -4,7 +4,7 @@
 
 > **English summary:** A web app with an AI agent that helps small service teams (design, web, marketing agencies) stop unpaid scope creep. Staff paste a client's message; a tool-calling agent looks up the locked scope, used revisions and hourly rates, then labels each request (in scope / extra / unclear / over revision limit) with estimated hours and cost. Includes a team-lead approval flow, a request pipeline, an in-app chat assistant and an auto-scored accuracy test. Built end to end with Claude Code. Next.js · Supabase · Gemini API · Vercel. UI in Vietnamese and English.
 
-**Dùng thử:** <!-- LINK_DEMO --> _(link đang cập nhật)_. Bấm **"Dùng thử với tài khoản demo"** ở trang đăng nhập, không cần đăng ký. Dữ liệu trong app là dữ liệu mẫu.
+**Dùng thử:** **https://scopechecker-naai.vercel.app**. Bấm **"Dùng thử với tài khoản demo"** ở trang đăng nhập, không cần đăng ký. Dữ liệu trong app là dữ liệu mẫu.
 
 ---
 
