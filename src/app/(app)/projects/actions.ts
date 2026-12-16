@@ -7,7 +7,9 @@ import { MAX_SCOPE_CHARS, type ScopeDraft, splitScope } from "@/lib/ai/scope";
 import { demoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
-export type ExtractResult = { ok: true; items: ScopeDraft[] } | { ok: false; error: AiErrorCode | "tooLong" | "empty" | "noAccess" };
+export type ExtractResult =
+  | { ok: true; items: ScopeDraft[] }
+  | { ok: false; error: AiErrorCode | "tooLong" | "empty" | "noAccess"; ref?: string };
 
 export async function extractScope(raw: string): Promise<ExtractResult> {
   const text = String(raw ?? "").trim();
@@ -29,6 +31,6 @@ export async function extractScope(raw: string): Promise<ExtractResult> {
   try {
     return { ok: true, items: await splitScope(text) };
   } catch (e) {
-    return { ok: false, error: e instanceof AiError ? e.code : "generic" };
+    return e instanceof AiError ? { ok: false, error: e.code, ref: e.ref } : { ok: false, error: "generic" };
   }
 }

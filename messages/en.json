@@ -236,10 +236,11 @@
       "noKey": "The AI isn't set up (no AI key, or the key is wrong). You can still type the items yourself.",
       "quota": "Today's free AI quota is used up. It resets around 2–3 pm Vietnam time. Meanwhile, you can type the items yourself.",
       "rate": "The AI is getting too many requests at once. Wait about a minute and try again.",
-      "busy": "The AI server is busy. Try again in a few minutes.",
+      "busy": "The AI server is busy (the app already retried 3 times). Try again in a few minutes, or type the items yourself.",
       "bad": "The AI's answer wasn't in the expected format. Try again, or type the items yourself.",
       "generic": "Couldn't reach the AI. Try again in a few minutes, or type the items yourself."
-    }
+    },
+    "aiRef": "Error code to share with the app maker: {ref}"
   },
   "check": {
     "title": "Check message",

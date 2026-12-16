@@ -236,10 +236,11 @@
       "noKey": "AI chưa được cài đặt (chưa có key AI hoặc key không đúng). Bạn vẫn có thể tự gõ hạng mục.",
       "quota": "Đã hết lượt AI miễn phí hôm nay. Lượt mới có lại vào khoảng 14–15 giờ chiều (giờ Việt Nam). Trong lúc chờ, bạn có thể tự gõ hạng mục.",
       "rate": "AI đang nhận quá nhiều yêu cầu cùng lúc. Đợi khoảng 1 phút rồi bấm lại.",
-      "busy": "Máy chủ AI đang bận. Thử lại sau ít phút.",
+      "busy": "Máy chủ AI đang bận (app đã tự thử lại 3 lần). Thử lại sau vài phút, hoặc tự gõ hạng mục.",
       "bad": "AI trả lời không đúng khuôn. Hãy bấm lại, hoặc tự gõ hạng mục.",
       "generic": "Chưa gọi được AI. Thử lại sau ít phút, hoặc tự gõ hạng mục."
-    }
+    },
+    "aiRef": "Mã lỗi để báo cho người làm app: {ref}"
   },
   "check": {
     "title": "Kiểm tra tin nhắn",

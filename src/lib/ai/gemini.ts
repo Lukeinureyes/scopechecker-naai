@@ -20,8 +20,11 @@ export const aiConfigured = () => Boolean(process.env.GEMINI_API_KEY);
 export type AiErrorCode = "noKey" | "quota" | "rate" | "busy" | "bad" | "generic";
 
 export class AiError extends Error {
-  constructor(public code: AiErrorCode, detail?: string) {
+  /** Mã lỗi ngắn của Google để hiện trên màn hình, ví dụ "503 UNAVAILABLE" (không chứa key hay nội dung khách dán) */
+  public ref: string;
+  constructor(public code: AiErrorCode, detail?: string, ref?: string) {
     super(detail ?? code);
+    this.ref = ref ?? "";
   }
 }
 
@@ -29,7 +32,12 @@ let client: GoogleGenAI | null = null;
 function getClient() {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new AiError("noKey");
-  client ??= new GoogleGenAI({ apiKey });
+  // Máy chủ AI bận hoặc lỗi tạm thời (500, 502, 503, 504): tự thử lại tối đa 2 lần, cách nhau vài giây.
+  // Không tự thử lại khi hết lượt (429), để không tốn thêm lượt.
+  client ??= new GoogleGenAI({
+    apiKey,
+    httpOptions: { retryOptions: { attempts: 3, initialDelay: 2, maxDelay: 8, httpStatusCodes: [500, 502, 503, 504] } },
+  });
   return client;
 }
 
@@ -37,12 +45,15 @@ function toAiError(e: unknown): AiError {
   if (e instanceof AiError) return e;
   if (e instanceof ApiError) {
     const msg = e.message ?? "";
-    if (e.status === 429) return new AiError(/per.?day|PerDay|daily/i.test(msg) ? "quota" : "rate", msg);
+    const ref = [e.status, msg.match(/"status":\s*"([A-Z_]+)"/)?.[1]].filter(Boolean).join(" ");
+    if (e.status === 429) return new AiError(/per.?day|PerDay|daily/i.test(msg) ? "quota" : "rate", msg, ref);
     // Key sai: Google trả 400 "API key not valid"; key bị chặn hoặc thiếu quyền: 401 / 403
-    if (e.status === 401 || e.status === 403 || (e.status === 400 && /api.?key/i.test(msg))) return new AiError("noKey", msg);
-    if (e.status >= 500) return new AiError("busy", msg);
+    if (e.status === 401 || e.status === 403 || (e.status === 400 && /api.?key/i.test(msg))) return new AiError("noKey", msg, ref);
+    if (e.status >= 500) return new AiError("busy", msg, ref);
+    return new AiError("generic", msg, ref);
   }
-  return new AiError("generic", e instanceof Error ? e.message : String(e));
+  const msg = e instanceof Error ? e.message : String(e);
+  return new AiError("generic", msg, /timeout|timed out|abort/i.test(msg) ? "timeout" : "");
 }
 
 /**

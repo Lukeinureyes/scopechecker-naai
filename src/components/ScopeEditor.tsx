@@ -32,6 +32,7 @@ export default function ScopeEditor({ projectId }: { projectId?: string }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [canManual, setCanManual] = useState(false);
+  const [errRef, setErrRef] = useState("");
   const [savedId, setSavedId] = useState(existing?.id);
 
   if (projectId && !existing) {
@@ -52,6 +53,7 @@ export default function ScopeEditor({ projectId }: { projectId?: string }) {
       return;
     }
     setError("");
+    setErrRef("");
     setCanManual(false);
     setBusy(true);
     let res: Awaited<ReturnType<typeof extractScope>>;
@@ -63,6 +65,7 @@ export default function ScopeEditor({ projectId }: { projectId?: string }) {
     setBusy(false);
     if (!res.ok) {
       setError(t(`ai.${res.error}`));
+      setErrRef(res.ref ?? "");
       setCanManual(res.error !== "noAccess");
       return;
     }
@@ -155,6 +158,7 @@ export default function ScopeEditor({ projectId }: { projectId?: string }) {
                 <span className="hint">{t("rawHint")}</span>
               </div>
               {error && <p className="error" role="alert">{error}</p>}
+              {error && errRef && <span className="hint">{t("aiRef", { ref: errRef })}</span>}
               <div className="row">
                 <button type="button" className="btn btn-primary btn-lg" onClick={extract} disabled={busy} aria-busy={busy}><IconSplit />{busy ? t("extracting") : t("extract")}</button>
                 {canManual && <button type="button" className="btn btn-secondary" onClick={manual}>{t("manual")}</button>}
