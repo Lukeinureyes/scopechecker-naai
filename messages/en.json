@@ -586,6 +586,10 @@
     "saved": "Saved",
     "progress": "Progress",
     "done": "Project is done",
-    "memberNote": "Only the owner can reassign, lock the scope and decide on requests."
+    "memberNote": "Only the owner can reassign, lock the scope and decide on requests.",
+    "unsaved": "You have unsaved changes. Click Save to keep them.",
+    "discard": "Discard changes",
+    "nameEmpty": "The project name cannot be empty.",
+    "doneHint": "This box saves as soon as you click it."
   }
 }

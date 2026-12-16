@@ -76,7 +76,7 @@ type Store = AppData & {
   addClient: (c: Client) => void;
   /** Tìm khách theo tên (trong những khách mình được xem); chưa có thì tạo mới, mình phụ trách. Trả về mã khách. */
   ensureClient: (name: string) => string;
-  updateClient: (id: string, patch: Partial<Client>) => void;
+  updateClient: (id: string, patch: Partial<Client>) => Promise<boolean>;
   /** Trưởng nhóm thêm thành viên bằng email (tài khoản đã có trong Supabase) */
   addMember: (email: string) => Promise<"added" | "exists" | "not_found" | "demo" | "error">;
 
@@ -240,7 +240,7 @@ export function StoreProvider({
       updateClient: (id, patch) => {
         setData((d) => ({ ...d, clients: d.clients.map((c) => (c.id === id ? { ...c, ...patch } : c)) }));
         latest.current = { ...latest.current, clients: latest.current.clients.map((c) => (c.id === id ? { ...c, ...patch } : c)) };
-        persist((sb) => remoteApi.saveClient(sb, id, patch));
+        return persist((sb) => remoteApi.saveClient(sb, id, patch));
       },
       addMember: async (email) => {
         if (!isRemote || !authUser) {
