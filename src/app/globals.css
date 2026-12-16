@@ -452,3 +452,4 @@ h1, h2, h3, p { margin: 0; }
 .info-card .changed { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); background: #f5f8ff; }
 .info-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 12px; }
 .info-actions .hint { margin-right: auto; }
+.info-card .changed-line { color: var(--primary); font-weight: 600; }

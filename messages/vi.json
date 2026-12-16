@@ -589,7 +589,6 @@
     "memberNote": "Chỉ trưởng nhóm được giao lại người phụ trách, chốt phạm vi và duyệt yêu cầu.",
     "unsaved": "Có thay đổi chưa lưu. Bấm Lưu để ghi lại.",
     "discard": "Hủy thay đổi",
-    "nameEmpty": "Tên dự án không được để trống.",
-    "doneHint": "Ô này lưu ngay khi bấm."
+    "nameEmpty": "Tên dự án không được để trống."
   }
 }

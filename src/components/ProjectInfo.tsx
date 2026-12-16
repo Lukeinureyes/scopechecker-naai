@@ -10,7 +10,7 @@ import SaveButton, { useSaveFlow } from "./SaveButton";
  * Thông tin dự án và người phụ trách.
  * - Trưởng nhóm: giao người phụ trách dự án và khách hàng.
  * - Ai xem được dự án (trưởng nhóm, hoặc thành viên phụ trách) đều đổi được tên và đánh dấu đã xong.
- * Người phụ trách dự án, người phụ trách khách và tên dự án chỉ được lưu khi bấm "Lưu";
+ * Người phụ trách dự án, người phụ trách khách, tên dự án và ô "Dự án đã xong" chỉ được lưu khi bấm "Lưu";
  * bấm "Hủy thay đổi" hoặc rời trang thì giữ nguyên như cũ.
  * Kho dữ liệu cũng kiểm tra lại các quyền này (supabase/setup.sql), không chỉ ẩn nút ở đây.
  */
@@ -27,11 +27,13 @@ export default function ProjectInfo({ p }: { p: Project }) {
   const [name, setName] = useState(p.name);
   const [owner, setOwner] = useState<string | null>(p.assigneeId ?? null);
   const [cOwner, setCOwner] = useState<string | null>(c?.assigneeId ?? null);
+  const [done, setDone] = useState(p.done);
   const nameChanged = name.trim() !== p.name;
   const ownerChanged = leader && owner !== (p.assigneeId ?? null);
   const cOwnerChanged = leader && Boolean(c) && cOwner !== (c?.assigneeId ?? null);
-  const dirty = Boolean(name.trim()) && (nameChanged || ownerChanged || cOwnerChanged);
-  const anyChange = nameChanged || ownerChanged || cOwnerChanged;
+  const doneChanged = done !== p.done;
+  const dirty = Boolean(name.trim()) && (nameChanged || ownerChanged || cOwnerChanged || doneChanged);
+  const anyChange = nameChanged || ownerChanged || cOwnerChanged || doneChanged;
   const flow = useSaveFlow(dirty);
 
   const who = (id: string | null | undefined) => (!id ? tc("noAssigneeShort") : id === meId ? tc("you") : memberName(id) || tc("noAssigneeShort"));
@@ -55,6 +57,7 @@ export default function ProjectInfo({ p }: { p: Project }) {
       const patch: Partial<Project> = {};
       if (nameChanged) { patch.name = nextName; patch.updatedDaysAgo = 0; }
       if (ownerChanged) patch.assigneeId = owner;
+      if (doneChanged) { patch.done = done; patch.updatedDaysAgo = 0; }
       if (Object.keys(patch).length) jobs.push(updateProject(p.id, patch));
       if (cOwnerChanged && c) jobs.push(updateClient(c.id, { assigneeId: cOwner }));
       const results = await Promise.all(jobs);
@@ -66,6 +69,7 @@ export default function ProjectInfo({ p }: { p: Project }) {
     setName(p.name);
     setOwner(p.assigneeId ?? null);
     setCOwner(c?.assigneeId ?? null);
+    setDone(p.done);
   };
 
   return (
@@ -89,11 +93,10 @@ export default function ProjectInfo({ p }: { p: Project }) {
         </div>
         <div className="field small">
           <span className="label-like">{t("progress")}</span>
-          <label className="check-line">
-            <input type="checkbox" checked={p.done} onChange={(e) => updateProject(p.id, { done: e.target.checked, updatedDaysAgo: 0 })} />
+          <label className={`check-line${doneChanged ? " changed-line" : ""}`}>
+            <input type="checkbox" checked={done} onChange={(e) => setDone(e.target.checked)} />
             {t("done")}
           </label>
-          <span className="hint">{t("doneHint")}</span>
         </div>
       </div>
       <div className="info-actions">
