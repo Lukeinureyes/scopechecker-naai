@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { KindChip, StatusChip } from "@/components/Chips";
+import ProjectInfo from "@/components/ProjectInfo";
 import { IconBack, IconLock } from "@/components/Icons";
 import { useFormat } from "@/lib/format";
 import { useLookups, useStore } from "@/lib/store";
@@ -58,6 +59,8 @@ export default function ProjectPage() {
           {p.scopeStatus === "locked" && <Link href={`/check?project=${p.id}`} className="btn btn-primary">{t("check")}</Link>}
         </div>
       </div>
+
+      <ProjectInfo key={p.id} p={p} />
 
       <div className="tabs" role="tablist" aria-label={t("tabsLabel")}>
         <button type="button" role="tab" className="tab" aria-selected={tab === "scope"} onClick={() => setTab("scope")}>{t("tabScope", { n: p.items.length })}</button>

@@ -14,7 +14,7 @@
     "appName": "Scope Checker",
     "langLabel": "Language",
     "logout": "Log out",
-    "leader": "Team lead",
+    "leader": "Owner",
     "member": "Member",
     "navLabel": "Main navigation",
     "allProjects": "All projects",
@@ -28,7 +28,12 @@
     "saveError": "Your last change was not saved. Reload the page to see the latest data.",
     "reload": "Reload page",
     "dismiss": "Close",
-    "loading": "Loading page…"
+    "loading": "Loading page…",
+    "assignee": "Responsible: {name}",
+    "assigneeYou": "You're responsible",
+    "noAssignee": "No one responsible yet",
+    "noAssigneeShort": "Unassigned",
+    "you": "You"
   },
   "nav": {
     "home": "Projects",
@@ -84,7 +89,7 @@
     "undo": "Undo",
     "decidedBy": "Decided by {name} · just now",
     "sentBy": "Sent by {name} · {when}",
-    "memberNote": "You are viewing as a Member: view only. The team lead makes the decision."
+    "memberNote": "You are viewing as a Member: view only. The owner makes the decision."
   },
   "login": {
     "title": "Log in",
@@ -96,7 +101,7 @@
     "hide": "Hide",
     "submit": "Log in",
     "forgot": "Forgot password?",
-    "noSignup": "No account yet? Ask your team lead to send you an email invite.",
+    "noSignup": "No account? Ask your owner to create one and add you to the workspace.",
     "forgotTitle": "Forgot password",
     "forgotSub": "Enter the email you log in with. We will send you a link to set a new password.",
     "sendLink": "Send reset link",
@@ -115,10 +120,13 @@
     "demoNote": "Local demo: Supabase is not connected, so Log in opens the app without checking the password.",
     "demoTitle": "Try the app",
     "demoHint": "No sign-up needed. All data in the app is sample data.",
-    "demoButton": "Try with the demo account",
     "demoLoading": "Opening the demo…",
     "demoError": "Could not open the demo account. Please try again in a few minutes.",
-    "orAccount": "or log in with your own account"
+    "orAccount": "or log in with your own account",
+    "demoOwner": "Try as Owner",
+    "demoMember": "Try as Member",
+    "demoRoles": "The owner sees every client and project. A member sees only what they're responsible for.",
+    "demoNoWorkspace": "The app hasn't been set up yet, so the demo isn't available. Please come back later."
   },
   "setPassword": {
     "demoLabel": "Demo – screen type:",
@@ -151,7 +159,7 @@
     "newProject": "New project",
     "check": "Check message",
     "bannerLeader": "{n} client requests are waiting for your decision: do it free or send a quote.",
-    "bannerMember": "{n} client requests are waiting for the team lead to decide.",
+    "bannerMember": "{n} client requests are waiting for the owner to decide.",
     "viewNow": "View now",
     "filterLabel": "Filter projects",
     "tabActive": "Active ({n})",
@@ -161,7 +169,8 @@
     "pending": "{n} pending",
     "none": "No pending requests",
     "updated": "Updated: {when}",
-    "empty": "No projects here yet."
+    "empty": "No projects here yet.",
+    "memberScope": "You're seeing the clients and projects you're responsible for."
   },
   "project": {
     "lockedInfo": "Scope locked on {at} by {by}",
@@ -193,7 +202,7 @@
   "scope": {
     "titleNew": "New project: draft and lock the scope",
     "title": "Draft and lock the scope",
-    "memberNote": "Only the team lead can draft and lock the scope. You can view the locked scope on the project page.",
+    "memberNote": "Only the owner can draft and lock the scope. You can view the locked scope on the project page.",
     "stepsLabel": "Steps",
     "s1": "Paste text",
     "s2": "Review items",
@@ -233,7 +242,7 @@
     "ai": {
       "empty": "Paste the scope text before pressing AI split items.",
       "tooLong": "The text is too long (about 15,000 characters max). Paste only the work description.",
-      "noAccess": "Only a signed-in team lead can use the AI. Please sign in again.",
+      "noAccess": "Only a signed-in owner can use the AI. Please sign in again.",
       "noKey": "The AI isn't set up (no AI key, or the key is wrong). You can still type the items yourself.",
       "quota": "Today's free AI quota is used up. It resets around 2–3 pm Vietnam time. Meanwhile, you can type the items yourself.",
       "rate": "The AI is getting too many requests at once. Wait about a minute and try again.",
@@ -264,10 +273,10 @@
     "workType": "Work type",
     "estimate": "Estimate",
     "ifCharged": "{money} (if charged)",
-    "saveHint": "Save so the team lead can decide. Nobody should start this work until there is a decision.",
+    "saveHint": "Save so the owner can decide. Nobody should start this work until there is a decision.",
     "save": "Save to log ({n} requests)",
     "savedTitle": "{n} requests saved",
-    "savedSub": "The requests are now Pending approval. The team lead will decide: do it free or send a quote.",
+    "savedSub": "The requests are now Pending approval. The owner will decide: do it free or send a quote.",
     "toApprovals": "Open pending approvals",
     "another": "Check another message",
     "agentWorking": "The agent is looking things up and labelling…",
@@ -343,19 +352,15 @@
   },
   "settings": {
     "title": "Settings",
-    "noAccess": "Only the team lead can open this page.",
-    "noAccessSub": "To add people or change rates, message your team lead.",
+    "noAccess": "Only the owner can open this page.",
+    "noAccessSub": "To add people or change rates, message your owner.",
     "tabsLabel": "Settings sections",
     "tabMembers": "Members",
     "tabRates": "Work types & rates",
-    "inviteTitle": "Invite a new member",
     "email": "Email",
     "emailPlaceholder": "name@example.com",
     "role": "Role",
-    "send": "Send invite",
-    "inviteHint": "They will get an email with a link to set their own password.",
     "invalidEmail": "Enter a valid email address.",
-    "invited": "Invite sent to {email}.",
     "colName": "Name",
     "colEmail": "Email",
     "colStatus": "Status",
@@ -384,7 +389,7 @@
     "rateOf": "Rate for {name}",
     "delOf": "Delete {name}",
     "addTitle": "Add members",
-    "addHint": "This sample app doesn't send email invites yet. People given an account in Supabase appear in the list below as Members.",
+    "addHint": "First create the person's account in Supabase (Authentication → Users), then enter the email here. New people join as Members.",
     "mainAccount": "Main account",
     "resetTitle": "Reset sample data",
     "resetSub": "Everyone trying the app shares one set of data. This button clears changes and restores the sample projects, requests, rates and members.",
@@ -395,13 +400,40 @@
     "resetFail": "Couldn't reset. Try again in a few minutes.",
     "evalTitle": "AI accuracy test",
     "evalSub": "Run 10 sample messages with known answers to see how accurate the message-check agent is.",
-    "evalOpen": "Open the test page"
+    "evalOpen": "Open the test page",
+    "addButton": "Add to workspace",
+    "adding": "Adding…",
+    "workspace": "Workspace: {name}",
+    "addResult": {
+      "added": "Added {email} to the workspace as a Member.",
+      "exists": "{email} is already in the workspace.",
+      "not_found": "No account uses {email}. Create the account in Supabase first.",
+      "demo": "Demo accounts can't add real members.",
+      "error": "Couldn't add. Try again in a few minutes."
+    },
+    "colLoad": "Responsible for",
+    "loadText": "{c} clients · {p} projects",
+    "demoAccount": "Demo account",
+    "realAccount": "Real account"
   },
   "access": {
     "noneTitle": "This account can't use the app yet",
-    "noneSub": "This account is locked or hasn't been added to the team. Ask your team lead to check.",
+    "noneSub": "This account is locked or hasn't been added to the workspace. Ask the owner to add your email in Settings.",
     "errorTitle": "Couldn't load data",
-    "errorSub": "The data could not be read from the database. Try reloading in a few minutes; if it still fails, the database may not be fully set up yet."
+    "errorSub": "The data could not be read from the database. Try reloading in a few minutes; if it still fails, the database may not be fully set up yet.",
+    "setupTitle": "Create your team's workspace",
+    "setupSub": "The app has no workspace yet. You're the first to sign in, so you'll create it and become the owner. Then add members by email in Settings.",
+    "setupName": "Workspace name",
+    "setupPlaceholder": "e.g. Naai design team",
+    "setupSubmit": "Create workspace",
+    "setupBusy": "Creating…",
+    "setupErrName": "Please name the workspace.",
+    "setupErr": {
+      "demo": "Demo accounts can't create the workspace. Sign in with your own account.",
+      "name": "The name must be 1 to 80 characters.",
+      "exists": "Someone already created the workspace. Ask the owner to add your email.",
+      "generic": "Couldn't create the workspace. Try again in a few minutes."
+    }
   },
   "assistant": {
     "title": "Assistant",
@@ -462,7 +494,7 @@
     "config": "Model: {model} · Thinking level: {level}",
     "back": "← Settings",
     "toHome": "Back to projects",
-    "noAccess": "Only the team lead can run the test set.",
+    "noAccess": "Only the owner can run the test set.",
     "noAccessSub": "Each run uses the team's shared AI quota.",
     "summaryLabel": "Test results",
     "statDone": "Run",
@@ -508,7 +540,7 @@
     "calls": "{n} AI calls",
     "aiRef": "Error code to give the app maker: {ref}",
     "ai": {
-      "noAccess": "Only a signed-in team lead can run the test set.",
+      "noAccess": "Only a signed-in owner can run the test set.",
       "noAiLocal": "The local preview has no AI. Run the test set on the Vercel link.",
       "unknownCase": "This sample message was not found. Reload the page and try again.",
       "noKey": "AI is not set up (no AI key, or the key is wrong).",
@@ -518,5 +550,29 @@
       "bad": "The AI answered in the wrong format. Press Continue to retry this message.",
       "generic": "Could not reach the AI. Try again in a few minutes."
     }
+  },
+  "newProject": {
+    "title": "New project",
+    "sub": "The project starts as a draft and you're responsible for it. The owner will split the scope and lock it.",
+    "name": "Project name",
+    "client": "Client",
+    "clientHint": "Pick an existing client or type a new one (you'll be responsible for it).",
+    "raw": "Quote or agreement with the client (optional)",
+    "rawPlaceholder": "Paste the quote, contract or agreed message…",
+    "rawHint": "The owner will use this to split the scope.",
+    "needName": "Enter the project and client names.",
+    "submit": "Create project"
+  },
+  "projectInfo": {
+    "label": "Project details",
+    "projectAssignee": "Project owner",
+    "clientAssignee": "Responsible for client {name}",
+    "clientHint": "Whoever is responsible for the client sees all of the client's projects.",
+    "name": "Project name",
+    "save": "Save",
+    "saved": "Saved",
+    "progress": "Progress",
+    "done": "Project is done",
+    "memberNote": "Only the owner can reassign, lock the scope and decide on requests."
   }
 }

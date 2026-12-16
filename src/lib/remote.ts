@@ -15,8 +15,14 @@ export type AppData = {
 
 export type RemoteState = {
   data: AppData;
-  /** Vai của người đang đăng nhập; null = chưa có trong nhóm hoặc đã bị khóa */
+  /** Vai của người đang đăng nhập; null = chưa có trong workspace hoặc đã bị khóa */
   role: Role | null;
+  /** Mã thành viên của người đang đăng nhập */
+  meId: string | null;
+  /** Đã có workspace chưa (chưa có thì người đăng nhập đầu tiên tạo) */
+  hasWorkspace: boolean;
+  /** Tên workspace (chỉ người trong workspace đọc được) */
+  workspaceName: string | null;
 };
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -32,7 +38,10 @@ function check<T>(res: { data: T | null; error: { message: string } | null }): T
 
 /** Tải toàn bộ dữ liệu mà người đang đăng nhập được phép xem */
 export async function fetchAll(sb: SupabaseClient, userId: string): Promise<RemoteState> {
-  const [clients, workTypes, projects, items, events, requests, members] = await Promise.all([
+  const exists = await sb.rpc("workspace_exists");
+  if (exists.error) throw new Error(exists.error.message);
+  const [workspace, clients, workTypes, projects, items, events, requests, members] = await Promise.all([
+    sb.from("workspace").select("name"),
     sb.from("clients").select("*").order("sort"),
     sb.from("work_types").select("*").order("sort"),
     sb.from("projects").select("*").order("sort"),
@@ -48,10 +57,14 @@ export async function fetchAll(sb: SupabaseClient, userId: string): Promise<Remo
     events.filter((e) => e.project_id === pid).map((e) => ({ kind: e.kind, at: e.at_text, by: e.by_name }));
 
   const me = members.find((m) => m.user_id === userId);
+  const active = Boolean(me && me.status === "active");
   return {
-    role: me && me.status === "active" ? me.role : null,
+    role: active ? me!.role : null,
+    meId: active ? me!.id : null,
+    hasWorkspace: Boolean(exists.data),
+    workspaceName: workspace[0]?.name ?? null,
     data: {
-      clients: clients.map((c) => ({ id: c.id, name: c.name, business: c.business })),
+      clients: clients.map((c) => ({ id: c.id, name: c.name, business: c.business, assigneeId: c.assignee_id ?? null })),
       workTypes: workTypes.map((w) => ({ id: w.id, name: w.name, rate: w.rate })),
       projects: projects.map((p) => ({
         id: p.id,
@@ -62,6 +75,7 @@ export async function fetchAll(sb: SupabaseClient, userId: string): Promise<Remo
         done: p.done,
         updatedDaysAgo: daysSince(p.updated_at),
         rawText: p.raw_text ?? undefined,
+        assigneeId: p.assignee_id ?? null,
         items: itemsOf(p.id),
         history: historyOf(p.id),
       })),
@@ -89,6 +103,7 @@ export async function fetchAll(sb: SupabaseClient, userId: string): Promise<Remo
         status: m.status,
         protected: m.protected,
         userId: m.user_id,
+        demo: m.demo ?? null,
       })),
     },
   };
@@ -137,6 +152,8 @@ export async function saveProject(sb: SupabaseClient, before: Project, patch: Pa
   if (patch.done !== undefined) row.done = patch.done;
   if ("rawText" in patch) row.raw_text = patch.rawText ?? null;
   if ("clientName" in patch) row.client_name = patch.clientName ?? null;
+  if ("assigneeId" in patch) row.assignee_id = patch.assigneeId ?? null;
+  if (patch.clientId !== undefined) row.client_id = patch.clientId || null;
   if (Object.keys(row).length || patch.updatedDaysAgo === 0) row.updated_at = new Date().toISOString();
   if (Object.keys(row).length) check(await sb.from("projects").update(row).eq("id", before.id));
 
@@ -159,10 +176,30 @@ export async function insertProject(sb: SupabaseClient, p: Project) {
       scope_status: p.scopeStatus,
       done: p.done,
       raw_text: p.rawText ?? null,
+      assignee_id: p.assigneeId ?? null,
     }),
   );
   if (p.items.length) check(await sb.from("scope_items").insert(itemRows(p.id, p.items)));
   if (p.history.length) check(await sb.from("scope_events").insert(eventRows(p.id, p.history)));
+}
+
+export async function insertClient(sb: SupabaseClient, c: Client) {
+  check(await sb.from("clients").insert({ id: c.id, name: c.name, business: c.business, assignee_id: c.assigneeId ?? null, sort: Date.now() % 1e9 }));
+}
+
+export async function saveClient(sb: SupabaseClient, id: string, patch: Partial<Client>) {
+  const row: Row = {};
+  if (patch.name !== undefined) row.name = patch.name;
+  if (patch.business !== undefined) row.business = patch.business;
+  if ("assigneeId" in patch) row.assignee_id = patch.assigneeId ?? null;
+  if (Object.keys(row).length) check(await sb.from("clients").update(row).eq("id", id));
+}
+
+/** Trưởng nhóm thêm một tài khoản đã có trong Supabase vào workspace, theo email */
+export async function addMemberByEmail(sb: SupabaseClient, email: string): Promise<"added" | "exists" | "not_found" | "demo"> {
+  const { data, error } = await sb.rpc("add_member_by_email", { p_email: email });
+  if (error) throw new Error(error.message);
+  return data as "added" | "exists" | "not_found" | "demo";
 }
 
 /** Lưu danh sách thành viên: đổi vai, khóa / mở khóa, xóa */

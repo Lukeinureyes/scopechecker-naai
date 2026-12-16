@@ -60,14 +60,24 @@ Bản thiết kế bấm thử: https://claude.ai/artifact/STuoTvhMz9oZVGwkCUSbF
 **Quy tắc đếm lần sửa:** khi trưởng nhóm duyệt "Làm miễn phí" cho một yêu cầu có đánh dấu "sửa lại hạng mục X", số lần sửa đã dùng của X tự tăng 1. Lần kiểm tra sau, nếu đã dùng hết lượt thì AI gắn nhãn 🔁 Vượt số lần sửa.
 
 ## 5. Ai được làm gì
-| Việc | Trưởng nhóm | Thành viên |
+Cập nhật 16/12/2026 (bước 11): có **workspace** và **người phụ trách**. Trưởng nhóm là owner của workspace.
+
+| Việc | Trưởng nhóm (owner) | Thành viên (member) |
 |---|---|---|
-| Xem dự án, phạm vi, nhật ký | ✅ | ✅ |
-| Dán tin nhắn cho AI kiểm tra và lưu nhật ký | ✅ | ✅ |
-| Tạo dự án, soạn, chốt, mở khóa phạm vi | ✅ | ❌ |
-| Duyệt quyết định (miễn phí, báo giá…), sửa giờ và tiền | ✅ | ❌ (chỉ xem, ghi chú) |
-| Mời, khóa thành viên, đổi vai | ✅ | ❌ |
+| Xem khách, dự án, phạm vi, nhật ký | ✅ tất cả | ✅ chỉ khách và dự án mình phụ trách |
+| Dán tin nhắn cho AI kiểm tra và lưu nhật ký | ✅ | ✅ cho dự án mình phụ trách |
+| Tạo khách, tạo dự án | ✅ | ✅ dự án ở trạng thái Nháp, tự đứng tên phụ trách |
+| Đổi tên dự án, đánh dấu đã xong | ✅ | ✅ dự án mình phụ trách |
+| Giao người phụ trách khách và dự án | ✅ | ❌ |
+| Soạn, chốt, mở khóa phạm vi | ✅ | ❌ |
+| Duyệt quyết định (miễn phí, báo giá…), sửa giờ và tiền | ✅ | ❌ (chỉ xem) |
+| Thêm thành viên bằng email, khóa, đổi vai | ✅ | ❌ |
 | Sửa loại việc và đơn giá | ✅ | ❌ |
+
+- Không có trang tự đăng ký: tài khoản được tạo tay trong Supabase. Người đầu tiên đăng nhập tạo workspace và là trưởng nhóm; người khác phải được trưởng nhóm thêm bằng email mới vào được.
+- Phụ trách một khách thì thấy mọi dự án của khách đó. Phụ trách một dự án thì thấy dự án đó và tên khách của nó.
+- Trợ lý AI và màn Kiểm tra tin nhắn đọc dữ liệu bằng phiên đăng nhập của người đang dùng, không bao giờ dùng key quản trị, nên chỉ thấy đúng phần người đó được xem.
+- 2 tài khoản dùng thử: demo Trưởng nhóm và demo Thành viên. Tài khoản dùng thử không thêm, khóa hay đổi vai được tài khoản thật.
 
 Quyền được kiểm tra ở **kho dữ liệu**, không chỉ bằng cách ẩn nút trên giao diện. Vì vậy dù thành viên có cố tình gọi trực tiếp vào hệ thống thì cũng không sửa được. Supabase gọi cơ chế này là Row Level Security.
 
@@ -100,6 +110,7 @@ Mỗi bước xong đều đưa lên mạng (Vercel) để bạn tự mở và t
 | 8 | **Trợ lý chat** về dự án: hỏi bằng tiếng Việt, AI tự tra dữ liệu (dự án, yêu cầu, tiền) rồi trả lời | Hỏi "khách nào phát sinh nhiều nhất tháng này?", "tổng tiền đã báo giá?"; câu trả lời khớp dữ liệu |
 | 9 | Thử độ chính xác: trang **"Thử độ chính xác"** (chỉ trưởng nhóm) chạy bộ 10 tin nhắn mẫu đã biết đáp án và tự chấm điểm. Chỉ thử mức Low (đổi ngày 16/12/2026: mỗi tin tốn khoảng 2 lượt AI, 20 lượt/ngày chỉ đủ 1 mức/ngày). Kết quả được lưu, hết lượt thì hôm sau chạy tiếp | Đúng từ 80% trở lên, không có tin "phát sinh" nào bị xếp nhầm thành "miễn phí" |
 | 10 | Hoàn thiện: README giới thiệu (app làm gì, ảnh chụp, link dùng thử, công nghệ, mục "Cách làm" kể quy trình làm app cùng Claude Code), báo rõ khi hết lượt AI, rà bảo mật key | Mở GitHub thấy trang giới thiệu đầy đủ; xác nhận không có key nào trong code |
+| 11 | Workspace và người phụ trách: người đầu tiên đăng nhập tạo workspace (owner); owner thêm thành viên bằng email; mỗi khách và dự án có người phụ trách; thành viên chỉ xem, sửa phần mình phụ trách. Quyền đặt trong kho dữ liệu (Row Level Security). Trợ lý AI dùng quyền người đăng nhập. 2 nút dùng thử: Trưởng nhóm và Thành viên | Đăng nhập bằng 2 tài khoản: thành viên chỉ thấy dự án mình phụ trách, mở thẳng link dự án khác thì không thấy; trưởng nhóm thấy tất cả, giao lại người phụ trách được |
 
 ## 8. Giai đoạn 2 (chưa làm, chỉ ghi lại)
 - Bảng Kanban hoặc danh sách việc: giao người, hạn chót, kéo thả trạng thái.

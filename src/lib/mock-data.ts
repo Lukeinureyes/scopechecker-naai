@@ -13,16 +13,16 @@ export const CURRENT_USERS = {
 export const DEMO_INVITE = { name: "Hải Yến", email: "yen@vidu.vn", invitedBy: "Ngọc Lan" };
 
 export const clients: Client[] = [
-  { id: "c1", name: "Anh Tuấn", business: "Quán cà phê Mộc" },
-  { id: "c2", name: "Chị Hà", business: "Tiệm bánh Mây" },
-  { id: "c3", name: "Chị Thảo", business: "Spa Lá" },
-  { id: "c4", name: "Anh Phong", business: "Yoga An" },
-  { id: "c5", name: "Chị Mai", business: "Tiệm hoa Cúc" },
-  { id: "c6", name: "Anh Khoa", business: "Nhà hàng Bếp Quê" },
-  { id: "c7", name: "Chị Linh", business: "Shop thời trang Linh Đan" },
-  { id: "c8", name: "Anh Dũng", business: "Nha khoa Sao Mai" },
-  { id: "c9", name: "Chị Ngân", business: "Anh ngữ Hạt Mầm" },
-  { id: "c10", name: "Anh Bình", business: "Xưởng gỗ Mộc An" },
+  { id: "c1", name: "Anh Tuấn", business: "Quán cà phê Mộc", assigneeId: "m2" },
+  { id: "c2", name: "Chị Hà", business: "Tiệm bánh Mây", assigneeId: "m3" },
+  { id: "c3", name: "Chị Thảo", business: "Spa Lá", assigneeId: "m1" },
+  { id: "c4", name: "Anh Phong", business: "Yoga An", assigneeId: "m2" },
+  { id: "c5", name: "Chị Mai", business: "Tiệm hoa Cúc", assigneeId: "m1" },
+  { id: "c6", name: "Anh Khoa", business: "Nhà hàng Bếp Quê", assigneeId: "m3" },
+  { id: "c7", name: "Chị Linh", business: "Shop thời trang Linh Đan", assigneeId: "m3" },
+  { id: "c8", name: "Anh Dũng", business: "Nha khoa Sao Mai", assigneeId: "m2" },
+  { id: "c9", name: "Chị Ngân", business: "Anh ngữ Hạt Mầm", assigneeId: "m3" },
+  { id: "c10", name: "Anh Bình", business: "Xưởng gỗ Mộc An", assigneeId: "m1" },
 ];
 
 export const workTypes: WorkType[] = [
@@ -36,7 +36,7 @@ const lockedBy = (at: string) => [{ kind: "lock" as const, at, by: "Ngọc Lan" 
 
 export const projects: Project[] = [
   {
-    id: "p1", name: "Website quán cà phê Mộc", clientId: "c1", scopeStatus: "locked", done: false, updatedDaysAgo: 0,
+    id: "p1", name: "Website quán cà phê Mộc", clientId: "c1", assigneeId: "m2", scopeStatus: "locked", done: false, updatedDaysAgo: 0,
     history: lockedBy("02/12/2026 09:15"),
     items: [
       { id: "i1", name: "Thiết kế logo", desc: "3 phương án ban đầu, chọn 1 để hoàn thiện. Bàn giao file in và file dùng trên mạng.", maxRev: 2, usedRev: 2 },
@@ -48,7 +48,7 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: "p2", name: "Bộ nhận diện tiệm bánh Mây", clientId: "c2", scopeStatus: "locked", done: false, updatedDaysAgo: 1,
+    id: "p2", name: "Bộ nhận diện tiệm bánh Mây", clientId: "c2", assigneeId: "m3", scopeStatus: "locked", done: false, updatedDaysAgo: 1,
     history: lockedBy("25/11/2026 14:30"),
     items: [
       { id: "i1", name: "Logo tiệm bánh", desc: "2 phương án, chọn 1 để hoàn thiện.", maxRev: 2, usedRev: 1 },
@@ -57,13 +57,13 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: "p3", name: "Quảng cáo Facebook spa Lá", clientId: "c3", scopeStatus: "draft", done: false, updatedDaysAgo: 3,
+    id: "p3", name: "Quảng cáo Facebook spa Lá", clientId: "c3", assigneeId: "m1", scopeStatus: "draft", done: false, updatedDaysAgo: 3,
     history: [], items: [],
     rawText:
       "BÁO GIÁ CHẠY QUẢNG CÁO FACEBOOK – SPA LÁ\n1. Lên kế hoạch quảng cáo tháng 1/2027: 1 bản kế hoạch, sửa tối đa 1 lần.\n2. Thiết kế 6 hình quảng cáo khổ vuông, mỗi hình sửa tối đa 2 lần.\n3. Viết nội dung cho 6 quảng cáo.\n4. Chạy và theo dõi quảng cáo trong 30 ngày (tiền quảng cáo khách trả riêng).\n5. Gửi 1 báo cáo kết quả cuối tháng.",
   },
   {
-    id: "p4", name: "Landing page khóa học Yoga An", clientId: "c4", scopeStatus: "locked", done: false, updatedDaysAgo: 3,
+    id: "p4", name: "Landing page khóa học Yoga An", clientId: "c4", assigneeId: "m2", scopeStatus: "locked", done: false, updatedDaysAgo: 3,
     history: lockedBy("20/11/2026 10:00"),
     items: [
       { id: "i1", name: "Trang giới thiệu khóa học", desc: "1 trang dài: giới thiệu, lịch học, học phí, giáo viên.", maxRev: 2, usedRev: 1 },
@@ -72,12 +72,12 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: "p5", name: "Logo tiệm hoa Cúc", clientId: "c5", scopeStatus: "locked", done: true, updatedDaysAgo: 20,
+    id: "p5", name: "Logo tiệm hoa Cúc", clientId: "c5", assigneeId: "m1", scopeStatus: "locked", done: true, updatedDaysAgo: 20,
     history: lockedBy("01/11/2026 08:40"),
     items: [{ id: "i1", name: "Thiết kế logo", desc: "3 phương án, chọn 1 để hoàn thiện.", maxRev: 3, usedRev: 3 }],
   },
   {
-    id: "p6", name: "Thực đơn và ảnh món nhà hàng Bếp Quê", clientId: "c6", scopeStatus: "locked", done: false, updatedDaysAgo: 2,
+    id: "p6", name: "Thực đơn và ảnh món nhà hàng Bếp Quê", clientId: "c6", assigneeId: "m3", scopeStatus: "locked", done: false, updatedDaysAgo: 2,
     history: lockedBy("05/12/2026 16:20"),
     items: [
       { id: "i1", name: "Chụp ảnh món ăn", desc: "1 buổi chụp tại nhà hàng, tối đa 25 món.", maxRev: 0, usedRev: 0 },
@@ -85,7 +85,7 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: "p7", name: "Quảng cáo shop Linh Đan tháng 12", clientId: "c7", scopeStatus: "locked", done: false, updatedDaysAgo: 1,
+    id: "p7", name: "Quảng cáo shop Linh Đan tháng 12", clientId: "c7", assigneeId: "m3", scopeStatus: "locked", done: false, updatedDaysAgo: 1,
     history: lockedBy("28/11/2026 11:05"),
     items: [
       { id: "i1", name: "Thiết kế 8 hình quảng cáo", desc: "Khổ vuông và khổ dọc cho Facebook, Instagram.", maxRev: 2, usedRev: 2 },
@@ -94,7 +94,7 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: "p8", name: "Website nha khoa Sao Mai", clientId: "c8", scopeStatus: "locked", done: false, updatedDaysAgo: 4,
+    id: "p8", name: "Website nha khoa Sao Mai", clientId: "c8", assigneeId: "m2", scopeStatus: "locked", done: false, updatedDaysAgo: 4,
     history: lockedBy("15/11/2026 09:00"),
     items: [
       { id: "i1", name: "Website 6 trang", desc: "Trang chủ, Dịch vụ, Bác sĩ, Bảng giá, Tin tức, Liên hệ.", maxRev: 3, usedRev: 2 },
@@ -102,13 +102,13 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: "p9", name: "Bài đăng Fanpage Anh ngữ Hạt Mầm", clientId: "c9", scopeStatus: "draft", done: false, updatedDaysAgo: 5,
+    id: "p9", name: "Bài đăng Fanpage Anh ngữ Hạt Mầm", clientId: "c9", assigneeId: "m3", scopeStatus: "draft", done: false, updatedDaysAgo: 5,
     history: [], items: [],
     rawText:
       "GÓI NỘI DUNG FANPAGE THÁNG 1/2027 – ANH NGỮ HẠT MẦM\n1. Viết 12 bài đăng (3 bài mỗi tuần), mỗi bài sửa tối đa 1 lần.\n2. Thiết kế 12 hình đi kèm bài đăng.\n3. Lên lịch đăng bài trên Fanpage.",
   },
   {
-    id: "p10", name: "Catalogue xưởng gỗ Mộc An", clientId: "c10", scopeStatus: "locked", done: true, updatedDaysAgo: 34,
+    id: "p10", name: "Catalogue xưởng gỗ Mộc An", clientId: "c10", assigneeId: "m1", scopeStatus: "locked", done: true, updatedDaysAgo: 34,
     history: lockedBy("20/10/2026 15:30"),
     items: [{ id: "i1", name: "Catalogue 16 trang", desc: "Dàn trang ảnh sản phẩm do khách cung cấp.", maxRev: 2, usedRev: 2 }],
   },

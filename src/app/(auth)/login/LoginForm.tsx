@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { IconMail } from "@/components/Icons";
+import { useStore } from "@/lib/store";
 import { createClient } from "@/lib/supabase/client";
 import { demoLogin } from "./actions";
 
@@ -17,12 +18,13 @@ export default function LoginForm({ configured, demo, demoReady }: Props) {
   const t = useTranslations("login");
   const router = useRouter();
   const params = useSearchParams();
+  const { setRole } = useStore();
   const [view, setView] = useState<"login" | "forgot" | "sent">("login");
   const [showPw, setShowPw] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [demoBusy, setDemoBusy] = useState(false);
+  const [demoBusy, setDemoBusy] = useState<"owner" | "member" | null>(null);
   const [error, setError] = useState<string | null>(params.get("error") === "link" ? t("errLink") : null);
 
   const login = async () => {
@@ -50,17 +52,19 @@ export default function LoginForm({ configured, demo, demoReady }: Props) {
     router.refresh();
   };
 
-  const tryDemo = async () => {
+  const tryDemo = async (kind: "owner" | "member") => {
     setError(null);
     if (demo) {
+      // Bản thử trên máy: chỉ đổi vai đang xem
+      setRole(kind === "owner" ? "leader" : "member");
       router.push("/");
       return;
     }
-    setDemoBusy(true);
-    const res = await demoLogin().catch(() => ({ ok: false }));
+    setDemoBusy(kind);
+    const res = await demoLogin(kind).catch(() => ({ ok: false as const, error: "generic" as const }));
     if (!res.ok) {
-      setDemoBusy(false);
-      setError(t("demoError"));
+      setDemoBusy(null);
+      setError(res.error === "noWorkspace" ? t("demoNoWorkspace") : t("demoError"));
       return;
     }
     router.replace(safeNext(params.get("next")));
@@ -115,9 +119,15 @@ export default function LoginForm({ configured, demo, demoReady }: Props) {
               <div className="demo-try">
                 <b>{t("demoTitle")}</b>
                 <span>{t("demoHint")}</span>
-                <button type="button" className="btn btn-primary btn-lg btn-block" style={{ borderRadius: 10 }} onClick={tryDemo} disabled={demoBusy || busy}>
-                  {demoBusy ? t("demoLoading") : t("demoButton")}
-                </button>
+                <div className="demo-buttons">
+                  <button type="button" className="btn btn-primary btn-lg" style={{ borderRadius: 10 }} onClick={() => tryDemo("owner")} disabled={Boolean(demoBusy) || busy}>
+                    {demoBusy === "owner" ? t("demoLoading") : t("demoOwner")}
+                  </button>
+                  <button type="button" className="btn btn-secondary btn-lg" style={{ borderRadius: 10 }} onClick={() => tryDemo("member")} disabled={Boolean(demoBusy) || busy}>
+                    {demoBusy === "member" ? t("demoLoading") : t("demoMember")}
+                  </button>
+                </div>
+                <span className="hint">{t("demoRoles")}</span>
               </div>
             )}
             {demoReady && <p className="or-line"><span>{t("orAccount")}</span></p>}
@@ -135,7 +145,7 @@ export default function LoginForm({ configured, demo, demoReady }: Props) {
               </div>
             </div>
             {errorBox}
-            <button type="submit" className={`btn ${demoReady ? "btn-secondary" : "btn-primary"} btn-lg btn-block`} style={{ borderRadius: 10 }} disabled={busy || demoBusy}>
+            <button type="submit" className={`btn ${demoReady ? "btn-secondary" : "btn-primary"} btn-lg btn-block`} style={{ borderRadius: 10 }} disabled={busy || Boolean(demoBusy)}>
               {busy ? t("loading") : t("submit")}
             </button>
             <button type="button" className="btn-link underline" style={{ alignSelf: "center" }} onClick={() => { setError(null); setView("forgot"); }}>{t("forgot")}</button>

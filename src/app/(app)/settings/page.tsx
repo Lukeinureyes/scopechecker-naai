@@ -10,11 +10,11 @@ import type { Member, Role, WorkType } from "@/lib/types";
 export default function SettingsPage() {
   const t = useTranslations("settings");
   const tc = useTranslations("common");
-  const { role, user, signedIn, members, setMembers, workTypes, setWorkTypes, resetDemo } = useStore();
+  const { role, user, signedIn, members, setMembers, workTypes, setWorkTypes, resetDemo, addMember, workspaceName, isDemo, clients, projects } = useStore();
   const [resetState, setResetState] = useState<"idle" | "busy" | "done" | "fail">("idle");
   const [tab, setTab] = useState<"members" | "rates">("members");
   const [email, setEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState<Role>("member");
+  const [adding, setAdding] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [rates, setRates] = useState<(Omit<WorkType, "rate"> & { rate: string })[]>(() => workTypes.map((w) => ({ ...w, rate: String(w.rate) })));
   const [saved, setSaved] = useState(false);
@@ -33,17 +33,25 @@ export default function SettingsPage() {
   }
 
   const patchMember = (id: string, p: Partial<Member>) => setMembers(members.map((m) => (m.id === id ? { ...m, ...p } : m)));
-  const invite = (e: React.FormEvent) => {
+  const add = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (adding) return;
     const v = email.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) {
       setMsg({ ok: false, text: t("invalidEmail") });
       return;
     }
-    setMembers([...members, { id: `m${Date.now()}`, name: "", email: v, role: inviteRole, status: "invited" }]);
-    setMsg({ ok: true, text: t("invited", { email: v }) });
-    setEmail("");
+    setAdding(true);
+    const res = await addMember(v);
+    setAdding(false);
+    setMsg({ ok: res === "added", text: t(`addResult.${res}`, { email: v }) });
+    if (res === "added") setEmail("");
   };
+  /** Mỗi người đang phụ trách bao nhiêu khách và dự án */
+  const load = (id: string) => ({
+    c: clients.filter((c) => c.assigneeId === id).length,
+    p: projects.filter((p) => p.assigneeId === id).length,
+  });
   const patchRate = (id: string, p: Partial<{ name: string; rate: string }>) => {
     setSaved(false);
     setRates((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)));
@@ -75,48 +83,41 @@ export default function SettingsPage() {
 
       {tab === "members" && (
         <div className="stack" style={{ gap: 20 }}>
-          {signedIn ? (
-            <section className="card stack" style={{ padding: "20px 24px", gap: 8 }}>
+          <form className="card stack" style={{ padding: "20px 24px", gap: 14 }} onSubmit={add}>
+            <div className="stack" style={{ gap: 4 }}>
               <h2 style={{ fontSize: 19 }}>{t("addTitle")}</h2>
-              <p style={{ fontSize: 15, color: "var(--ink-2)" }}>{t("addHint")}</p>
-            </section>
-          ) : (
-          <form className="card stack" style={{ padding: "20px 24px", gap: 14 }} onSubmit={invite}>
-            <h2 style={{ fontSize: 19 }}>{t("inviteTitle")}</h2>
+              {workspaceName && <p className="hint">{t("workspace", { name: workspaceName })}</p>}
+            </div>
             <div className="row" style={{ alignItems: "flex-end" }}>
               <div className="field" style={{ flex: "999 1 280px", gap: 6 }}>
                 <label htmlFor="inv">{t("email")}</label>
-                <input id="inv" className="input" type="email" placeholder={t("emailPlaceholder")} value={email} onChange={(e) => setEmail(e.target.value)} />
+                <input id="inv" className="input" type="email" placeholder={t("emailPlaceholder")} value={email} onChange={(e) => { setEmail(e.target.value); setMsg(null); }} />
               </div>
-              <div className="field" style={{ flex: "1 1 180px", gap: 6 }}>
-                <label htmlFor="invr">{t("role")}</label>
-                <select id="invr" className="select" value={inviteRole} onChange={(e) => setInviteRole(e.target.value as Role)}>
-                  <option value="member">{tc("member")}</option>
-                  <option value="leader">{tc("leader")}</option>
-                </select>
-              </div>
-              <button type="submit" className="btn btn-primary" style={{ borderRadius: 10 }}>{t("send")}</button>
+              <button type="submit" className="btn btn-primary" style={{ borderRadius: 10 }} disabled={adding}>{adding ? t("adding") : t("addButton")}</button>
             </div>
             {msg && <p className={msg.ok ? "toast" : "error"} role="status">{msg.text}</p>}
-            <span className="hint">{t("inviteHint")}</span>
+            <span className="hint">{t("addHint")}</span>
           </form>
-          )}
 
           <div className="table-wrap" style={{ borderRadius: 16 }}>
-            <table className="table" style={{ minWidth: 820 }}>
+            <table className="table" style={{ minWidth: 900 }}>
               <thead>
                 <tr>
-                  <th scope="col" style={{ width: "24%", padding: "14px 16px" }}>{t("colName")}</th>
-                  <th scope="col" style={{ width: "24%", padding: "14px 16px" }}>{t("colEmail")}</th>
-                  <th scope="col" style={{ width: "18%", padding: "14px 16px" }}>{t("role")}</th>
-                  <th scope="col" style={{ width: "18%", padding: "14px 16px" }}>{t("colStatus")}</th>
-                  <th scope="col" style={{ width: "16%", padding: "14px 16px" }}>{t("colAction")}</th>
+                  <th scope="col" style={{ width: "20%", padding: "14px 16px" }}>{t("colName")}</th>
+                  <th scope="col" style={{ width: "22%", padding: "14px 16px" }}>{t("colEmail")}</th>
+                  <th scope="col" style={{ width: "15%", padding: "14px 16px" }}>{t("role")}</th>
+                  <th scope="col" style={{ width: "15%", padding: "14px 16px" }}>{t("colLoad")}</th>
+                  <th scope="col" style={{ width: "14%", padding: "14px 16px" }}>{t("colStatus")}</th>
+                  <th scope="col" style={{ width: "14%", padding: "14px 16px" }}>{t("colAction")}</th>
                 </tr>
               </thead>
               <tbody>
                 {members.map((m) => {
                   const self = m.email === user.email;
-                  const fixed = self || Boolean(m.protected);
+                  // Tài khoản dùng thử chỉ sửa được thành viên mẫu, không đụng tài khoản thật (kho dữ liệu cũng chặn)
+                  const realAccount = isDemo && Boolean(m.userId);
+                  const fixed = self || Boolean(m.protected) || realAccount;
+                  const n = load(m.id);
                   return (
                     <tr key={m.id}>
                       <th scope="row" style={{ padding: "12px 16px", verticalAlign: "middle" }}>{m.name || t("invitedName")}</th>
@@ -129,10 +130,13 @@ export default function SettingsPage() {
                           </select>
                         )}
                       </td>
+                      <td style={{ padding: "12px 16px", verticalAlign: "middle", color: "var(--ink-2)", fontSize: 15 }}>{t("loadText", { c: n.c, p: n.p })}</td>
                       <td style={{ padding: "12px 16px", verticalAlign: "middle" }}><span className={`st s-${m.status}`}>{t(`st.${m.status}`)}</span></td>
                       <td style={{ padding: "12px 16px", verticalAlign: "middle" }}>
                         {self ? <span className="hint">{t("you")}</span>
+                          : m.demo ? <span className="hint">{t("demoAccount")}</span>
                           : m.protected ? <span className="hint">{t("mainAccount")}</span>
+                          : realAccount ? <span className="hint">{t("realAccount")}</span>
                           : m.status === "active" ? <button type="button" className="btn-danger-outline" onClick={() => patchMember(m.id, { status: "locked" })}>{t("lock")}</button>
                           : m.status === "locked" ? <button type="button" className="btn btn-secondary btn-small" onClick={() => patchMember(m.id, { status: "active" })}>{t("unlock")}</button>
                           : <button type="button" className="btn btn-secondary btn-small" onClick={() => setMembers(members.filter((x) => x.id !== m.id))}>{t("cancel")}</button>}

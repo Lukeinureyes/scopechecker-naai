@@ -4,7 +4,7 @@
 
 > **English summary:** A web app with an AI agent that helps small service teams (design, web, marketing agencies) stop unpaid scope creep. Staff paste a client's message; a tool-calling agent looks up the locked scope, used revisions and hourly rates, then labels each request (in scope / extra / unclear / over revision limit) with estimated hours and cost. Includes a team-lead approval flow, a request pipeline, an in-app chat assistant and an auto-scored accuracy test. Built end to end with Claude Code. Next.js · Supabase · Gemini API · Vercel. UI in Vietnamese and English. **Live demo:** https://scopechecker-naai.vercel.app (click "Try with demo account").
 
-**Dùng thử:** **https://scopechecker-naai.vercel.app**. Bấm **"Dùng thử với tài khoản demo"** ở trang đăng nhập, không cần đăng ký. Dữ liệu trong app là dữ liệu mẫu.
+**Dùng thử:** **https://scopechecker-naai.vercel.app**. Bấm **"Dùng thử vai Trưởng nhóm"** hoặc **"Dùng thử vai Thành viên"** ở trang đăng nhập, không cần đăng ký. Thành viên chỉ thấy khách và dự án mình phụ trách. Dữ liệu trong app là dữ liệu mẫu.
 
 ---
 
@@ -26,7 +26,7 @@ Scope Checker biến việc đó thành một bước rõ ràng: **dán tin nh�
 
 Các tính năng khác:
 - **Soạn và chốt phạm vi:** dán báo giá hoặc hợp đồng, AI tách thành danh sách hạng mục kèm số lần sửa miễn phí. Trưởng nhóm sửa lại rồi chốt. Sau khi chốt, phạm vi bị khóa; muốn sửa phải mở khóa, và app ghi lại ai mở, lúc nào.
-- **Phân quyền 2 vai:** trưởng nhóm và thành viên.
+- **Workspace và người phụ trách:** người đầu tiên đăng nhập tạo workspace và làm trưởng nhóm, rồi thêm thành viên bằng email. Mỗi khách và dự án có người phụ trách. Thành viên chỉ xem và sửa phần mình phụ trách; trưởng nhóm thấy tất cả và là người quyết định tiền.
 - **Song ngữ Việt / Anh:** app nhớ lựa chọn ngôn ngữ của người dùng.
 - **Dùng được trên điện thoại:** pipeline trên điện thoại hiện từng cột, vuốt ngang để chuyển cột.
 
@@ -78,7 +78,12 @@ App có trang **Thử độ chính xác** (chỉ trưởng nhóm, mở từ Cài
 
 ## Bảo mật
 
-- **Phân quyền nằm ngay trong kho dữ liệu** (Row Level Security, file `supabase/setup.sql`): thành viên chỉ xem và gửi kiểm tra; chỉ trưởng nhóm được chốt phạm vi, duyệt, sửa đơn giá và đổi vai. Người chưa đăng nhập không đọc được bảng nào.
+- **Phân quyền nằm ngay trong kho dữ liệu** (Row Level Security, file `supabase/setup.sql`), không chỉ ẩn nút trên giao diện:
+  - Thành viên chỉ đọc được khách, dự án, phạm vi, yêu cầu của phần mình phụ trách; mở thẳng link dự án khác cũng không thấy.
+  - Chỉ trưởng nhóm được giao người phụ trách, chốt phạm vi, duyệt, sửa đơn giá, thêm và khóa thành viên.
+  - Không có trang tự đăng ký. Tài khoản chưa được thêm vào workspace và người chưa đăng nhập không đọc được bảng nào.
+  - Bộ kiểm tra tự động gồm 54 tình huống chạy trên Postgres (đăng nhập bằng từng vai rồi thử đọc, ghi).
+- **Trợ lý AI dùng quyền của người đang đăng nhập:** agent tra dữ liệu qua phiên đăng nhập của người hỏi, không bao giờ dùng key quản trị, nên thành viên hỏi thì AI chỉ thấy phần thành viên đó được xem.
 - **Key chỉ nằm trong biến môi trường**, không có trong code. Key AI, key quản trị Supabase và mật khẩu tài khoản demo chỉ dùng ở phía máy chủ, không bao giờ gửi xuống trình duyệt.
 - Mỗi lần gọi AI đều kiểm tra người dùng đã đăng nhập và đang hoạt động trong nhóm, để người lạ không dùng hết lượt AI.
 

@@ -22,6 +22,8 @@ export async function ask(history: ChatTurn[], question: string): Promise<AskRes
   if (!user) return { ok: false, error: "noAccess" };
   let state;
   try {
+    // Đọc dữ liệu bằng phiên đăng nhập của chính người hỏi (không dùng key quản trị):
+    // kho dữ liệu tự lọc, thành viên chỉ nhận được khách và dự án mình phụ trách.
     state = await fetchAll(await createClient(), user.id);
   } catch {
     return { ok: false, error: "generic" };
@@ -32,7 +34,7 @@ export async function ask(history: ChatTurn[], question: string): Promise<AskRes
     .filter((t) => t && (t.role === "user" || t.role === "assistant") && typeof t.text === "string")
     .slice(-6);
   try {
-    const out = await askAssistant({ data: state.data, history: safeHistory, question: q });
+    const out = await askAssistant({ data: state.data, history: safeHistory, question: q, scope: state.role === "leader" ? "all" : "mine" });
     if (!out.text) return { ok: false, error: "bad" };
     return { ok: true, ...out };
   } catch (e) {

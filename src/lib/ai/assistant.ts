@@ -50,7 +50,7 @@ function periodLimit(period: Period): number {
   return Infinity;
 }
 
-export async function askAssistant(input: { data: AppData; history: ChatTurn[]; question: string }) {
+export async function askAssistant(input: { data: AppData; history: ChatTurn[]; question: string; scope?: "all" | "mine" }) {
   const { data } = input;
   const rate = (typeId: string) => data.workTypes.find((w) => w.id === typeId)?.rate ?? 0;
   const amountOf = (r: Request) => (r.kind === "in" ? 0 : Math.round(r.hours * rate(r.typeId)));
@@ -201,7 +201,11 @@ export async function askAssistant(input: { data: AppData; history: ChatTurn[]; 
   // Đưa vài lượt hỏi đáp gần nhất vào để AI hiểu câu hỏi nối tiếp (ví dụ "còn tháng trước thì sao?")
   const recent = input.history.slice(-6).map((t) => `${t.role === "user" ? "Người hỏi" : "Trợ lý"}: ${t.text.slice(0, 600)}`).join("\n");
   const today = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
-  const prompt = `${recent ? `Cuộc trò chuyện trước đó:\n${recent}\n\n` : ""}Hôm nay là ${today} (giờ Việt Nam).\nCâu hỏi: ${input.question}`;
+  const who =
+    input.scope === "mine"
+      ? "Người hỏi là Thành viên: dữ liệu bạn tra được CHỈ gồm khách và dự án người này phụ trách. Khi nói tổng số hay xếp hạng, nói rõ là \"trong các dự án bạn phụ trách\".\n"
+      : "";
+  const prompt = `${recent ? `Cuộc trò chuyện trước đó:\n${recent}\n\n` : ""}${who}Hôm nay là ${today} (giờ Việt Nam).\nCâu hỏi: ${input.question}`;
 
   const { final, steps, calls } = await runAgent({ system: SYSTEM, prompt, tools, finalTool: "reply", maxTurns: 3 });
   const text = String(final.text ?? "").replace(/\*\*/g, "").trim().slice(0, 4000);

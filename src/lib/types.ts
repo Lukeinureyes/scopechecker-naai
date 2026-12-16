@@ -11,7 +11,13 @@ export const KINDS: Kind[] = ["in", "extra", "unclear", "over"];
 export type Status = "pending" | "ask" | "quoted" | "accepted" | "free" | "rejected";
 export const STATUSES: Status[] = ["pending", "ask", "quoted", "accepted", "free", "rejected"];
 
-export type Client = { id: string; name: string; business: string };
+export type Client = {
+  id: string;
+  name: string;
+  business: string;
+  /** Mã thành viên phụ trách khách này (trống = chưa giao ai) */
+  assigneeId?: string | null;
+};
 
 export type WorkType = { id: string; name: string; rate: number };
 
@@ -39,6 +45,8 @@ export type Project = {
   history: ScopeEvent[];
   /** Văn bản phạm vi mẫu để dán (chỉ dùng cho bản thử) */
   rawText?: string;
+  /** Mã thành viên phụ trách dự án này (trống = chưa giao ai) */
+  assigneeId?: string | null;
 };
 
 export type Request = {
@@ -70,6 +78,8 @@ export type Member = {
   protected?: boolean;
   /** Tài khoản đăng nhập gắn với dòng này (trống với thành viên mẫu) */
   userId?: string | null;
+  /** Tài khoản dùng thử */
+  demo?: "owner" | "member" | null;
 };
 
 /** Kết quả AI trả về khi kiểm tra một tin nhắn (chưa lưu) */

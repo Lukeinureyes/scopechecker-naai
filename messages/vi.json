@@ -28,7 +28,12 @@
     "saveError": "Chưa lưu được thay đổi vừa rồi. Tải lại trang để xem dữ liệu mới nhất.",
     "reload": "Tải lại trang",
     "dismiss": "Đóng",
-    "loading": "Đang tải trang…"
+    "loading": "Đang tải trang…",
+    "assignee": "Phụ trách: {name}",
+    "assigneeYou": "Bạn phụ trách",
+    "noAssignee": "Chưa giao người phụ trách",
+    "noAssigneeShort": "Chưa giao ai",
+    "you": "Bạn"
   },
   "nav": {
     "home": "Dự án",
@@ -96,7 +101,7 @@
     "hide": "Ẩn",
     "submit": "Đăng nhập",
     "forgot": "Quên mật khẩu?",
-    "noSignup": "Chưa có tài khoản? Nhờ trưởng nhóm gửi lời mời qua email.",
+    "noSignup": "Chưa có tài khoản? Nhờ trưởng nhóm tạo tài khoản và thêm bạn vào workspace.",
     "forgotTitle": "Quên mật khẩu",
     "forgotSub": "Nhập email bạn dùng để đăng nhập. Chúng tôi sẽ gửi link để đặt mật khẩu mới.",
     "sendLink": "Gửi link đặt lại mật khẩu",
@@ -115,10 +120,13 @@
     "demoNote": "Bản thử trên máy: chưa nối Supabase nên bấm Đăng nhập là vào, không kiểm tra mật khẩu.",
     "demoTitle": "Xem thử app",
     "demoHint": "Không cần đăng ký. Mọi dữ liệu trong app là dữ liệu mẫu.",
-    "demoButton": "Dùng thử với tài khoản demo",
     "demoLoading": "Đang vào bản dùng thử…",
     "demoError": "Chưa vào được tài khoản demo. Hãy thử lại sau ít phút.",
-    "orAccount": "hoặc đăng nhập bằng tài khoản của bạn"
+    "orAccount": "hoặc đăng nhập bằng tài khoản của bạn",
+    "demoOwner": "Dùng thử vai Trưởng nhóm",
+    "demoMember": "Dùng thử vai Thành viên",
+    "demoRoles": "Trưởng nhóm thấy mọi khách và dự án. Thành viên chỉ thấy phần mình phụ trách.",
+    "demoNoWorkspace": "App chưa được thiết lập xong nên chưa dùng thử được. Hãy quay lại sau."
   },
   "setPassword": {
     "demoLabel": "Bản thử – kiểu màn:",
@@ -161,7 +169,8 @@
     "pending": "{n} chờ duyệt",
     "none": "Không có yêu cầu chờ",
     "updated": "Cập nhật: {when}",
-    "empty": "Chưa có dự án nào ở đây."
+    "empty": "Chưa có dự án nào ở đây.",
+    "memberScope": "Bạn đang thấy các khách và dự án mình phụ trách."
   },
   "project": {
     "lockedInfo": "Phạm vi đã chốt ngày {at} bởi {by}",
@@ -348,14 +357,10 @@
     "tabsLabel": "Mục cài đặt",
     "tabMembers": "Thành viên",
     "tabRates": "Loại việc & đơn giá",
-    "inviteTitle": "Mời thành viên mới",
     "email": "Email",
     "emailPlaceholder": "ten@vidu.vn",
     "role": "Vai",
-    "send": "Gửi lời mời",
-    "inviteHint": "Người được mời sẽ nhận email có link để tự đặt mật khẩu.",
     "invalidEmail": "Hãy nhập một địa chỉ email hợp lệ.",
-    "invited": "Đã gửi lời mời tới {email}.",
     "colName": "Họ tên",
     "colEmail": "Email",
     "colStatus": "Trạng thái",
@@ -384,7 +389,7 @@
     "rateOf": "Đơn giá của {name}",
     "delOf": "Xóa {name}",
     "addTitle": "Thêm thành viên",
-    "addHint": "Bản mẫu này chưa gửi lời mời qua email. Người mới được tạo tài khoản trong Supabase sẽ tự hiện trong danh sách dưới đây với vai Thành viên.",
+    "addHint": "Tạo tài khoản cho người đó trong Supabase trước (Authentication → Users), rồi nhập email ở đây. Người mới vào với vai Thành viên.",
     "mainAccount": "Tài khoản chính",
     "resetTitle": "Đặt lại dữ liệu mẫu",
     "resetSub": "Mọi người xem thử dùng chung một bộ dữ liệu. Nút này xóa các thay đổi và đưa dự án, yêu cầu, đơn giá, thành viên mẫu về như ban đầu.",
@@ -395,13 +400,40 @@
     "resetFail": "Chưa đặt lại được. Thử lại sau ít phút.",
     "evalTitle": "Thử độ chính xác của AI",
     "evalSub": "Chạy bộ 10 tin nhắn mẫu có đáp án để xem agent kiểm tra tin nhắn đúng đến đâu.",
-    "evalOpen": "Mở trang thử"
+    "evalOpen": "Mở trang thử",
+    "addButton": "Thêm vào workspace",
+    "adding": "Đang thêm…",
+    "workspace": "Workspace: {name}",
+    "addResult": {
+      "added": "Đã thêm {email} vào workspace với vai Thành viên.",
+      "exists": "{email} đã có trong workspace.",
+      "not_found": "Chưa có tài khoản nào dùng email {email}. Hãy tạo tài khoản trong Supabase trước.",
+      "demo": "Tài khoản dùng thử không thêm được thành viên thật.",
+      "error": "Chưa thêm được. Thử lại sau ít phút."
+    },
+    "colLoad": "Đang phụ trách",
+    "loadText": "{c} khách · {p} dự án",
+    "demoAccount": "Tài khoản dùng thử",
+    "realAccount": "Tài khoản thật"
   },
   "access": {
     "noneTitle": "Tài khoản chưa dùng được app",
-    "noneSub": "Tài khoản này đã bị khóa hoặc chưa được thêm vào nhóm. Hãy nhờ trưởng nhóm kiểm tra.",
+    "noneSub": "Tài khoản này đã bị khóa hoặc chưa được thêm vào workspace. Hãy nhờ trưởng nhóm thêm email của bạn trong Cài đặt.",
     "errorTitle": "Chưa tải được dữ liệu",
-    "errorSub": "Không đọc được dữ liệu từ kho dữ liệu. Thử tải lại trang sau ít phút; nếu vẫn lỗi, kho dữ liệu có thể chưa được cài đặt xong."
+    "errorSub": "Không đọc được dữ liệu từ kho dữ liệu. Thử tải lại trang sau ít phút; nếu vẫn lỗi, kho dữ liệu có thể chưa được cài đặt xong.",
+    "setupTitle": "Tạo workspace cho nhóm",
+    "setupSub": "App chưa có workspace. Bạn là người đầu tiên đăng nhập nên sẽ tạo workspace và làm trưởng nhóm. Sau đó bạn thêm thành viên bằng email trong Cài đặt.",
+    "setupName": "Tên workspace",
+    "setupPlaceholder": "Ví dụ: Nhóm thiết kế Naai",
+    "setupSubmit": "Tạo workspace",
+    "setupBusy": "Đang tạo…",
+    "setupErrName": "Hãy đặt tên cho workspace.",
+    "setupErr": {
+      "demo": "Tài khoản dùng thử không tạo được workspace. Hãy đăng nhập bằng tài khoản thật của bạn.",
+      "name": "Tên workspace cần từ 1 đến 80 ký tự.",
+      "exists": "Workspace đã được người khác tạo. Hãy nhờ trưởng nhóm thêm email của bạn.",
+      "generic": "Chưa tạo được workspace. Thử lại sau ít phút."
+    }
   },
   "assistant": {
     "title": "Trợ lý",
@@ -518,5 +550,29 @@
       "bad": "AI trả lời không đúng khuôn. Bấm Chạy tiếp để thử lại tin này.",
       "generic": "Chưa gọi được AI. Thử lại sau ít phút."
     }
+  },
+  "newProject": {
+    "title": "Dự án mới",
+    "sub": "Dự án sẽ ở trạng thái Nháp và do bạn phụ trách. Trưởng nhóm sẽ tách hạng mục và chốt phạm vi.",
+    "name": "Tên dự án",
+    "client": "Khách hàng",
+    "clientHint": "Chọn khách có sẵn hoặc gõ tên khách mới (bạn sẽ phụ trách khách mới).",
+    "raw": "Báo giá hoặc thỏa thuận với khách (không bắt buộc)",
+    "rawPlaceholder": "Dán báo giá, hợp đồng hoặc tin nhắn chốt việc…",
+    "rawHint": "Trưởng nhóm sẽ dùng phần này để tách hạng mục.",
+    "needName": "Hãy nhập tên dự án và tên khách.",
+    "submit": "Tạo dự án"
+  },
+  "projectInfo": {
+    "label": "Thông tin dự án",
+    "projectAssignee": "Người phụ trách dự án",
+    "clientAssignee": "Người phụ trách khách {name}",
+    "clientHint": "Người phụ trách khách thấy mọi dự án của khách này.",
+    "name": "Tên dự án",
+    "save": "Lưu",
+    "saved": "Đã lưu",
+    "progress": "Tiến độ",
+    "done": "Dự án đã xong",
+    "memberNote": "Chỉ trưởng nhóm được giao lại người phụ trách, chốt phạm vi và duyệt yêu cầu."
   }
 }

@@ -20,7 +20,7 @@ export default function ScopeEditor({ projectId }: { projectId?: string }) {
   const tc = useTranslations("common");
   const f = useFormat();
   const router = useRouter();
-  const { role, user, updateProject, addProject } = useStore();
+  const { role, user, updateProject, addProject, ensureClient, meId, clients } = useStore();
   const { project, clientName } = useLookups();
   const existing = projectId ? project(projectId) : undefined;
 
@@ -101,7 +101,8 @@ export default function ScopeEditor({ projectId }: { projectId?: string }) {
       updateProject(current.id, { name: name.trim() || current.name, items, scopeStatus: "locked", history: [...current.history, ev], updatedDaysAgo: 0 });
     } else {
       const id = `p${Date.now()}`;
-      const p: Project = { id, name: name.trim(), clientId: "", clientName: client.trim(), scopeStatus: "locked", done: false, updatedDaysAgo: 0, items, history: [ev] };
+      const clientId = ensureClient(client);
+      const p: Project = { id, name: name.trim(), clientId, scopeStatus: "locked", done: false, updatedDaysAgo: 0, items, history: [ev], assigneeId: meId };
       addProject(p);
       setSavedId(id);
     }
@@ -149,7 +150,10 @@ export default function ScopeEditor({ projectId }: { projectId?: string }) {
                 </div>
                 <div className="field">
                   <label htmlFor="cn">{t("clientName")}</label>
-                  <input id="cn" className="input" value={client} onChange={(e) => setClient(e.target.value)} disabled={!!existing} />
+                  <input id="cn" className="input" list="client-list" value={client} onChange={(e) => setClient(e.target.value)} disabled={!!existing} />
+                  <datalist id="client-list">
+                    {clients.map((c) => <option key={c.id} value={c.name}>{c.business}</option>)}
+                  </datalist>
                 </div>
               </div>
               <div className="field">

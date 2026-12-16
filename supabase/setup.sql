@@ -14,6 +14,15 @@ create table if not exists public.members (
   sort bigint not null default 0,
   created_at timestamptz not null default now()
 );
+alter table public.members add column if not exists demo text check (demo in ('owner', 'member')); -- tài khoản dùng thử
+
+-- Workspace của cả nhóm: chỉ có đúng một. Người đầu tiên đăng nhập tạo workspace và là chủ (owner).
+create table if not exists public.workspace (
+  id boolean primary key default true check (id), -- luôn là true: bảng chỉ chứa được 1 dòng
+  name text not null,
+  created_by uuid references auth.users (id) on delete set null,
+  created_at timestamptz not null default now()
+);
 
 create table if not exists public.clients (
   id text primary key default gen_random_uuid()::text,
@@ -21,6 +30,8 @@ create table if not exists public.clients (
   business text not null default '',
   sort bigint not null default 0
 );
+-- Người phụ trách khách hàng (một thành viên). Trống = chưa giao ai, chỉ trưởng nhóm thấy.
+alter table public.clients add column if not exists assignee_id text references public.members (id) on delete set null;
 
 create table if not exists public.work_types (
   id text primary key default gen_random_uuid()::text,
@@ -40,6 +51,8 @@ create table if not exists public.projects (
   updated_at timestamptz not null default now(),
   sort bigint not null default (-extract(epoch from now()))::bigint
 );
+-- Người phụ trách dự án (một thành viên). Trống = chưa giao ai.
+alter table public.projects add column if not exists assignee_id text references public.members (id) on delete set null;
 
 create table if not exists public.scope_items (
   project_id text not null references public.projects (id) on delete cascade,
@@ -94,19 +107,142 @@ create table if not exists public.requests (
 
 create index if not exists requests_project_idx on public.requests (project_id);
 create index if not exists scope_events_project_idx on public.scope_events (project_id);
+create index if not exists clients_assignee_idx on public.clients (assignee_id);
+create index if not exists projects_assignee_idx on public.projects (assignee_id);
+create index if not exists projects_client_idx on public.projects (client_id);
 
 -- ============ Hàm kiểm tra quyền ============
+-- Các hàm này chạy với quyền của chủ kho dữ liệu (security definer) để đọc được bảng thành viên
+-- mà không vướng chính các quy tắc bên dưới. Chúng chỉ trả lời "có / không", không trả dữ liệu.
+
+-- Người đang đăng nhập có trong workspace và chưa bị khóa không
 create or replace function public.is_member() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.members where user_id = auth.uid() and status = 'active');
 $$;
 
+-- Người đang đăng nhập có phải trưởng nhóm (owner) không
 create or replace function public.is_leader() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.members where user_id = auth.uid() and status = 'active' and role = 'leader');
 $$;
 
+-- Mã thành viên của người đang đăng nhập (trống nếu chưa có trong workspace hoặc bị khóa)
+create or replace function public.my_member_id() returns text
+language sql stable security definer set search_path = public as $$
+  select id from public.members where user_id = auth.uid() and status = 'active' limit 1;
+$$;
+
+-- Người đang đăng nhập có phải tài khoản dùng thử không
+create or replace function public.is_demo() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.members where user_id = auth.uid() and demo is not null);
+$$;
+
+-- Được xem khách hàng này không: trưởng nhóm xem tất cả; thành viên xem khách mình phụ trách,
+-- hoặc khách có dự án mình phụ trách.
+create or replace function public.can_see_client(cid text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.is_leader() or (
+    public.my_member_id() is not null and (
+      exists (select 1 from public.clients c where c.id = cid and c.assignee_id = public.my_member_id())
+      or exists (select 1 from public.projects p where p.client_id = cid and p.assignee_id = public.my_member_id())
+    )
+  );
+$$;
+
+-- Được xem dự án này không: trưởng nhóm xem tất cả; thành viên xem dự án mình phụ trách,
+-- hoặc dự án của khách mình phụ trách.
+create or replace function public.can_see_project(pid text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.is_leader() or (
+    public.my_member_id() is not null and exists (
+      select 1 from public.projects p
+      where p.id = pid and (
+        p.assignee_id = public.my_member_id()
+        or exists (select 1 from public.clients c where c.id = p.client_id and c.assignee_id = public.my_member_id())
+      )
+    )
+  );
+$$;
+
+-- Đã có workspace chưa (ai đã đăng nhập cũng hỏi được, để biết có cần tạo workspace không)
+create or replace function public.workspace_exists() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.workspace);
+$$;
+
+-- Người đầu tiên đăng nhập tạo workspace và trở thành trưởng nhóm (owner), được bảo vệ.
+create or replace function public.create_workspace(p_name text) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  v_email text;
+  v_meta jsonb;
+begin
+  if auth.uid() is null then raise exception 'Cần đăng nhập'; end if;
+  if trim(coalesce(p_name, '')) = '' then raise exception 'Cần đặt tên workspace'; end if;
+  if exists (select 1 from public.workspace) then raise exception 'Workspace đã được tạo rồi'; end if;
+  select email, raw_user_meta_data into v_email, v_meta from auth.users where id = auth.uid();
+  insert into public.workspace (name, created_by) values (left(trim(p_name), 80), auth.uid());
+  insert into public.members (user_id, name, email, role, status, protected, sort)
+  values (auth.uid(), coalesce(nullif(v_meta ->> 'full_name', ''), split_part(coalesce(v_email, ''), '@', 1)),
+          coalesce(v_email, ''), 'leader', 'active', true, -1)
+  on conflict (user_id) do update set role = 'leader', status = 'active', protected = true, demo = null;
+end $$;
+
+-- Trưởng nhóm thêm người vào workspace bằng email, với vai Thành viên.
+-- Tài khoản phải được tạo sẵn trong Supabase (Authentication > Users). Kết quả: added / exists / not_found / demo.
+create or replace function public.add_member_by_email(p_email text) returns text
+language plpgsql security definer set search_path = public as $$
+declare
+  v_id uuid;
+  v_email text;
+  v_meta jsonb;
+begin
+  if not public.is_leader() then raise exception 'Chỉ trưởng nhóm được thêm thành viên'; end if;
+  if public.is_demo() then return 'demo'; end if; -- tài khoản dùng thử không thêm được thành viên thật
+  select id, email, raw_user_meta_data into v_id, v_email, v_meta
+  from auth.users where lower(email) = lower(trim(coalesce(p_email, ''))) limit 1;
+  if v_id is null then return 'not_found'; end if;
+  if exists (select 1 from public.members where user_id = v_id) then return 'exists'; end if;
+  insert into public.members (user_id, name, email, role, status)
+  values (v_id, coalesce(nullif(v_meta ->> 'full_name', ''), split_part(coalesce(v_email, ''), '@', 1)),
+          coalesce(v_email, ''), 'member', 'active');
+  return 'added';
+end $$;
+
+-- Tài khoản demo Member nhận phần việc của thành viên mẫu "Minh Quân", để người xem thử
+-- thấy ngay thành viên chỉ thấy khách và dự án mình phụ trách.
+create or replace function public.sync_demo_member() returns void
+language plpgsql security definer set search_path = public as $$
+declare d text;
+begin
+  select id into d from public.members where demo = 'member' and user_id is not null limit 1;
+  if d is null then return; end if;
+  update public.clients set assignee_id = d where assignee_id = 'sample-m2';
+  update public.projects set assignee_id = d where assignee_id = 'sample-m2';
+end $$;
+
+-- Thành viên không tự đổi người phụ trách, khách hàng hay phạm vi của dự án (việc của trưởng nhóm)
+create or replace function public.guard_project_update() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or public.is_leader() then return new; end if;
+  if new.assignee_id is distinct from old.assignee_id
+     or new.client_id is distinct from old.client_id
+     or new.scope_status is distinct from old.scope_status
+     or new.raw_text is distinct from old.raw_text then
+    raise exception 'Chỉ trưởng nhóm được đổi người phụ trách, khách hàng hoặc phạm vi của dự án';
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists guard_project_update on public.projects;
+create trigger guard_project_update before update on public.projects
+  for each row execute function public.guard_project_update();
+
 -- ============ Phân quyền (Row Level Security) ============
+alter table public.workspace enable row level security;
 alter table public.members enable row level security;
 alter table public.clients enable row level security;
 alter table public.work_types enable row level security;
@@ -116,93 +252,129 @@ alter table public.scope_events enable row level security;
 alter table public.checks enable row level security;
 alter table public.requests enable row level security;
 
+-- Xóa các quy tắc cũ để tạo lại cho đúng
 do $$
-declare t text;
+declare r record;
 begin
-  -- Ai đang hoạt động trong nhóm cũng xem được mọi thứ
-  foreach t in array array['members', 'clients', 'work_types', 'projects', 'scope_items', 'scope_events', 'checks', 'requests'] loop
-    execute format('drop policy if exists "xem" on public.%I', t);
-    execute format('create policy "xem" on public.%I for select to authenticated using (public.is_member())', t);
-  end loop;
-  -- Chỉ trưởng nhóm được thêm, sửa, xóa: khách, loại việc, dự án, phạm vi, nhật ký phạm vi
-  foreach t in array array['clients', 'work_types', 'projects', 'scope_items', 'scope_events'] loop
-    execute format('drop policy if exists "truong nhom sua" on public.%I', t);
-    execute format('create policy "truong nhom sua" on public.%I for all to authenticated using (public.is_leader()) with check (public.is_leader())', t);
+  for r in select policyname, tablename from pg_policies
+           where schemaname = 'public'
+             and tablename in ('workspace', 'members', 'clients', 'work_types', 'projects', 'scope_items', 'scope_events', 'checks', 'requests')
+  loop
+    execute format('drop policy %I on public.%I', r.policyname, r.tablename);
   end loop;
 end $$;
 
--- Yêu cầu: thành viên chỉ được lưu yêu cầu mới ở trạng thái Chờ duyệt; duyệt, sửa, xóa là việc của trưởng nhóm
-drop policy if exists "luu yeu cau moi" on public.requests;
+-- Workspace: ai trong workspace cũng xem được tên; trưởng nhóm đổi tên. Tạo mới chỉ qua create_workspace.
+create policy "xem workspace" on public.workspace for select to authenticated using (public.is_member());
+create policy "truong nhom doi ten workspace" on public.workspace for update to authenticated
+  using (public.is_leader()) with check (public.is_leader());
+
+-- Thành viên: ai trong workspace cũng xem được danh sách (để biết ai phụ trách việc gì).
+-- Trưởng nhóm đổi vai, khóa, xóa; không đụng được tài khoản được bảo vệ.
+-- Tài khoản dùng thử chỉ sửa được thành viên mẫu, không đụng được tài khoản thật.
+-- Thêm người mới chỉ qua add_member_by_email.
+create policy "xem thanh vien" on public.members for select to authenticated using (public.is_member());
+create policy "truong nhom sua thanh vien" on public.members for update to authenticated
+  using (public.is_leader() and not protected and (user_id is null or not public.is_demo()))
+  with check (public.is_leader() and not protected and (user_id is null or not public.is_demo()));
+create policy "truong nhom xoa thanh vien" on public.members for delete to authenticated
+  using (public.is_leader() and not protected and (user_id is null or not public.is_demo()));
+
+-- Loại việc và đơn giá: ai trong workspace cũng xem; chỉ trưởng nhóm sửa.
+create policy "xem don gia" on public.work_types for select to authenticated using (public.is_member());
+create policy "truong nhom sua don gia" on public.work_types for all to authenticated
+  using (public.is_leader()) with check (public.is_leader());
+
+-- Khách hàng: xem theo can_see_client. Thành viên thêm khách mới thì tự đứng tên phụ trách,
+-- sửa được khách mình phụ trách nhưng không giao cho người khác. Xóa: chỉ trưởng nhóm.
+create policy "xem khach" on public.clients for select to authenticated using (public.can_see_client(id));
+create policy "them khach" on public.clients for insert to authenticated
+  with check (public.is_leader() or (public.is_member() and assignee_id = public.my_member_id()));
+create policy "sua khach" on public.clients for update to authenticated
+  using (public.is_leader() or assignee_id = public.my_member_id())
+  with check (public.is_leader() or assignee_id = public.my_member_id());
+create policy "truong nhom xoa khach" on public.clients for delete to authenticated using (public.is_leader());
+
+-- Dự án: xem theo can_see_project. Thành viên tạo dự án mới (ở trạng thái Nháp) thì tự đứng tên phụ trách;
+-- sửa được dự án mình được xem (tên, đã xong). Đổi người phụ trách, khách, phạm vi: chỉ trưởng nhóm
+-- (chặn bằng guard_project_update ở trên). Xóa: chỉ trưởng nhóm.
+create policy "xem du an" on public.projects for select to authenticated using (public.can_see_project(id));
+create policy "them du an" on public.projects for insert to authenticated
+  with check (
+    public.is_leader()
+    or (public.is_member() and assignee_id = public.my_member_id() and scope_status = 'draft'
+        and (client_id is null or public.can_see_client(client_id)))
+  );
+create policy "sua du an" on public.projects for update to authenticated
+  using (public.can_see_project(id)) with check (public.is_leader() or public.is_member());
+create policy "truong nhom xoa du an" on public.projects for delete to authenticated using (public.is_leader());
+
+-- Phạm vi và nhật ký chốt / mở khóa: xem theo dự án; chỉ trưởng nhóm soạn, chốt, mở khóa.
+create policy "xem pham vi" on public.scope_items for select to authenticated using (public.can_see_project(project_id));
+create policy "truong nhom sua pham vi" on public.scope_items for all to authenticated
+  using (public.is_leader()) with check (public.is_leader());
+create policy "xem nhat ky pham vi" on public.scope_events for select to authenticated using (public.can_see_project(project_id));
+create policy "truong nhom ghi nhat ky pham vi" on public.scope_events for all to authenticated
+  using (public.is_leader()) with check (public.is_leader());
+
+-- Lần kiểm tra tin nhắn: xem theo dự án; ai cũng ghi được lần kiểm tra của chính mình, cho dự án mình được xem.
+create policy "xem lan kiem tra" on public.checks for select to authenticated using (public.can_see_project(project_id));
+create policy "luu lan kiem tra" on public.checks for insert to authenticated
+  with check (public.is_member() and created_by = auth.uid() and public.can_see_project(project_id));
+
+-- Yêu cầu của khách: xem theo dự án. Thành viên chỉ lưu yêu cầu mới ở trạng thái Chờ duyệt, cho dự án mình
+-- được xem. Duyệt, sửa, xóa: chỉ trưởng nhóm (quyết định tiền).
+create policy "xem yeu cau" on public.requests for select to authenticated using (public.can_see_project(project_id));
 create policy "luu yeu cau moi" on public.requests for insert to authenticated
-  with check (public.is_member() and (status = 'pending' or public.is_leader()));
-drop policy if exists "truong nhom duyet" on public.requests;
+  with check (public.is_member() and public.can_see_project(project_id) and (status = 'pending' or public.is_leader()));
 create policy "truong nhom duyet" on public.requests for update to authenticated
   using (public.is_leader()) with check (public.is_leader());
-drop policy if exists "truong nhom xoa" on public.requests;
 create policy "truong nhom xoa" on public.requests for delete to authenticated using (public.is_leader());
-
--- Lần kiểm tra: thành viên được ghi lần kiểm tra của chính mình
-drop policy if exists "luu lan kiem tra" on public.checks;
-create policy "luu lan kiem tra" on public.checks for insert to authenticated
-  with check (public.is_member() and created_by = auth.uid());
-
--- Thành viên: trưởng nhóm đổi vai, khóa; không đụng được tài khoản được bảo vệ
-drop policy if exists "truong nhom sua thanh vien" on public.members;
-create policy "truong nhom sua thanh vien" on public.members for update to authenticated
-  using (public.is_leader() and not protected) with check (public.is_leader() and not protected);
-drop policy if exists "truong nhom xoa thanh vien" on public.members;
-create policy "truong nhom xoa thanh vien" on public.members for delete to authenticated
-  using (public.is_leader() and not protected);
 
 -- ============ Quyền truy cập bảng (grant) ============
 -- Một số project Supabase mới không tự cấp quyền dùng bảng cho app. Đoạn này cấp rõ ràng:
 -- - authenticated (người đã đăng nhập): được đọc, thêm, sửa, xóa ở mức bảng; còn ai được làm gì
 --   cụ thể vẫn do các quy tắc Row Level Security ở trên quyết định.
--- - service_role (máy chủ của app, dùng key quản trị): toàn quyền, để giữ tài khoản demo là trưởng nhóm.
+-- - service_role (máy chủ của app, dùng key quản trị): toàn quyền, chỉ dùng để giữ 2 tài khoản demo.
+--   Trợ lý AI và mọi màn hình khác KHÔNG dùng key này: chúng đọc dữ liệu bằng phiên đăng nhập của người dùng.
 -- - anon (người chưa đăng nhập): không được đụng vào bảng nào.
 grant usage on schema public to anon, authenticated, service_role;
 
-revoke all on public.members, public.clients, public.work_types, public.projects,
+revoke all on public.workspace, public.members, public.clients, public.work_types, public.projects,
   public.scope_items, public.scope_events, public.checks, public.requests from anon;
 
-grant select, insert, update, delete on public.members, public.clients, public.work_types, public.projects,
+grant select, insert, update, delete on public.workspace, public.members, public.clients, public.work_types, public.projects,
   public.scope_items, public.scope_events, public.checks, public.requests to authenticated;
 
-grant all on public.members, public.clients, public.work_types, public.projects,
+grant all on public.workspace, public.members, public.clients, public.work_types, public.projects,
   public.scope_items, public.scope_events, public.checks, public.requests to service_role;
 
 -- Số thứ tự tự tăng của nhật ký chốt / mở khóa phạm vi
 grant usage, select on all sequences in schema public to authenticated, service_role;
 
--- Hàm kiểm tra quyền dùng trong các quy tắc ở trên
-grant execute on function public.is_member(), public.is_leader() to authenticated, service_role;
+-- Hàm kiểm tra quyền dùng trong các quy tắc ở trên, và các hàm app gọi
+revoke execute on function public.is_member(), public.is_leader(), public.my_member_id(), public.is_demo(),
+  public.can_see_client(text), public.can_see_project(text), public.workspace_exists(),
+  public.create_workspace(text), public.add_member_by_email(text), public.sync_demo_member() from public, anon;
+grant execute on function public.is_member(), public.is_leader(), public.my_member_id(), public.is_demo(),
+  public.can_see_client(text), public.can_see_project(text), public.workspace_exists(),
+  public.create_workspace(text), public.add_member_by_email(text) to authenticated, service_role;
+-- Chỉ máy chủ của app (tài khoản demo) gọi hàm này
+grant execute on function public.sync_demo_member() to service_role;
 
--- ============ Tài khoản mới tự thành Thành viên ============
-create or replace function public.handle_new_user() returns trigger
-language plpgsql security definer set search_path = public as $$
-begin
-  insert into public.members (user_id, name, email, role)
-  values (
-    new.id,
-    coalesce(nullif(new.raw_user_meta_data ->> 'full_name', ''), split_part(new.email, '@', 1)),
-    coalesce(new.email, ''),
-    case when exists (select 1 from public.members where user_id is not null) then 'member' else 'leader' end
-  )
-  on conflict (user_id) do nothing;
-  return new;
-end $$;
-
+-- ============ Tài khoản mới KHÔNG tự vào workspace ============
+-- Trước đây mọi tài khoản mới tự thành Thành viên. Giờ trưởng nhóm phải thêm bằng email (add_member_by_email).
 drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created after insert on auth.users
-  for each row execute function public.handle_new_user();
+drop function if exists public.handle_new_user();
 
--- Tài khoản đã có trước khi chạy file này (tài khoản chính và tài khoản demo): trưởng nhóm, được bảo vệ
-insert into public.members (user_id, name, email, role, protected)
-select u.id,
-       coalesce(nullif(u.raw_user_meta_data ->> 'full_name', ''), split_part(u.email, '@', 1)),
-       coalesce(u.email, ''), 'leader', true
-from auth.users u
-on conflict (user_id) do update set role = 'leader', status = 'active', protected = true;
+-- Lần đầu chạy bản có workspace: bỏ danh sách thành viên cũ của các tài khoản thật.
+-- Người đầu tiên đăng nhập sau đó sẽ tạo workspace và làm trưởng nhóm; tài khoản demo do app tự thêm lại.
+do $$
+begin
+  if not exists (select 1 from public.workspace) then
+    delete from public.members where user_id is not null;
+  end if;
+end $$;
 
 -- ============ Đặt lại dữ liệu mẫu ============
 -- Trưởng nhóm bấm nút "Đặt lại dữ liệu mẫu" trong Cài đặt. Tài khoản thật không bị xóa.
@@ -223,17 +395,23 @@ begin
   delete from public.members where user_id is null;
   update public.members set status = 'active' where user_id is not null and not protected;
 
-  insert into public.clients (id, name, business, sort) values
-    ('c1', 'Anh Tuấn', 'Quán cà phê Mộc', 0),
-    ('c2', 'Chị Hà', 'Tiệm bánh Mây', 1),
-    ('c3', 'Chị Thảo', 'Spa Lá', 2),
-    ('c4', 'Anh Phong', 'Yoga An', 3),
-    ('c5', 'Chị Mai', 'Tiệm hoa Cúc', 4),
-    ('c6', 'Anh Khoa', 'Nhà hàng Bếp Quê', 5),
-    ('c7', 'Chị Linh', 'Shop thời trang Linh Đan', 6),
-    ('c8', 'Anh Dũng', 'Nha khoa Sao Mai', 7),
-    ('c9', 'Chị Ngân', 'Anh ngữ Hạt Mầm', 8),
-    ('c10', 'Anh Bình', 'Xưởng gỗ Mộc An', 9);
+  insert into public.members (id, name, email, role, status, sort) values
+    ('sample-m1', 'Ngọc Lan', 'lan@vidu.vn', 'leader', 'active', 100),
+    ('sample-m2', 'Minh Quân', 'quan@vidu.vn', 'member', 'active', 101),
+    ('sample-m3', 'Hải Yến', 'yen@vidu.vn', 'member', 'active', 102),
+    ('sample-m4', 'Đức Anh', 'ducanh@vidu.vn', 'member', 'locked', 103);
+
+  insert into public.clients (id, name, business, sort, assignee_id) values
+    ('c1', 'Anh Tuấn', 'Quán cà phê Mộc', 0, 'sample-m2'),
+    ('c2', 'Chị Hà', 'Tiệm bánh Mây', 1, 'sample-m3'),
+    ('c3', 'Chị Thảo', 'Spa Lá', 2, 'sample-m1'),
+    ('c4', 'Anh Phong', 'Yoga An', 3, 'sample-m2'),
+    ('c5', 'Chị Mai', 'Tiệm hoa Cúc', 4, 'sample-m1'),
+    ('c6', 'Anh Khoa', 'Nhà hàng Bếp Quê', 5, 'sample-m3'),
+    ('c7', 'Chị Linh', 'Shop thời trang Linh Đan', 6, 'sample-m3'),
+    ('c8', 'Anh Dũng', 'Nha khoa Sao Mai', 7, 'sample-m2'),
+    ('c9', 'Chị Ngân', 'Anh ngữ Hạt Mầm', 8, 'sample-m3'),
+    ('c10', 'Anh Bình', 'Xưởng gỗ Mộc An', 9, 'sample-m1');
 
   insert into public.work_types (id, name, rate, sort) values
     ('design', 'Thiết kế', 300000, 0),
@@ -241,25 +419,25 @@ begin
     ('content', 'Viết nội dung', 200000, 2),
     ('ads', 'Chạy quảng cáo', 250000, 3);
 
-  insert into public.projects (id, name, client_id, scope_status, done, raw_text, updated_at, sort) values
-    ('p1', 'Website quán cà phê Mộc', 'c1', 'locked', false, null, now() - interval '0 days', 0),
-    ('p2', 'Bộ nhận diện tiệm bánh Mây', 'c2', 'locked', false, null, now() - interval '1 days', 1),
+  insert into public.projects (id, name, client_id, scope_status, done, raw_text, updated_at, sort, assignee_id) values
+    ('p1', 'Website quán cà phê Mộc', 'c1', 'locked', false, null, now() - interval '0 days', 0, 'sample-m2'),
+    ('p2', 'Bộ nhận diện tiệm bánh Mây', 'c2', 'locked', false, null, now() - interval '1 days', 1, 'sample-m3'),
     ('p3', 'Quảng cáo Facebook spa Lá', 'c3', 'draft', false, 'BÁO GIÁ CHẠY QUẢNG CÁO FACEBOOK – SPA LÁ
 1. Lên kế hoạch quảng cáo tháng 1/2027: 1 bản kế hoạch, sửa tối đa 1 lần.
 2. Thiết kế 6 hình quảng cáo khổ vuông, mỗi hình sửa tối đa 2 lần.
 3. Viết nội dung cho 6 quảng cáo.
 4. Chạy và theo dõi quảng cáo trong 30 ngày (tiền quảng cáo khách trả riêng).
-5. Gửi 1 báo cáo kết quả cuối tháng.', now() - interval '3 days', 2),
-    ('p4', 'Landing page khóa học Yoga An', 'c4', 'locked', false, null, now() - interval '3 days', 3),
-    ('p5', 'Logo tiệm hoa Cúc', 'c5', 'locked', true, null, now() - interval '20 days', 4),
-    ('p6', 'Thực đơn và ảnh món nhà hàng Bếp Quê', 'c6', 'locked', false, null, now() - interval '2 days', 5),
-    ('p7', 'Quảng cáo shop Linh Đan tháng 12', 'c7', 'locked', false, null, now() - interval '1 days', 6),
-    ('p8', 'Website nha khoa Sao Mai', 'c8', 'locked', false, null, now() - interval '4 days', 7),
+5. Gửi 1 báo cáo kết quả cuối tháng.', now() - interval '3 days', 2, 'sample-m1'),
+    ('p4', 'Landing page khóa học Yoga An', 'c4', 'locked', false, null, now() - interval '3 days', 3, 'sample-m2'),
+    ('p5', 'Logo tiệm hoa Cúc', 'c5', 'locked', true, null, now() - interval '20 days', 4, 'sample-m1'),
+    ('p6', 'Thực đơn và ảnh món nhà hàng Bếp Quê', 'c6', 'locked', false, null, now() - interval '2 days', 5, 'sample-m3'),
+    ('p7', 'Quảng cáo shop Linh Đan tháng 12', 'c7', 'locked', false, null, now() - interval '1 days', 6, 'sample-m3'),
+    ('p8', 'Website nha khoa Sao Mai', 'c8', 'locked', false, null, now() - interval '4 days', 7, 'sample-m2'),
     ('p9', 'Bài đăng Fanpage Anh ngữ Hạt Mầm', 'c9', 'draft', false, 'GÓI NỘI DUNG FANPAGE THÁNG 1/2027 – ANH NGỮ HẠT MẦM
 1. Viết 12 bài đăng (3 bài mỗi tuần), mỗi bài sửa tối đa 1 lần.
 2. Thiết kế 12 hình đi kèm bài đăng.
-3. Lên lịch đăng bài trên Fanpage.', now() - interval '5 days', 8),
-    ('p10', 'Catalogue xưởng gỗ Mộc An', 'c10', 'locked', true, null, now() - interval '34 days', 9);
+3. Lên lịch đăng bài trên Fanpage.', now() - interval '5 days', 8, 'sample-m3'),
+    ('p10', 'Catalogue xưởng gỗ Mộc An', 'c10', 'locked', true, null, now() - interval '34 days', 9, 'sample-m1');
 
   insert into public.scope_items (project_id, id, name, descr, max_rev, used_rev, sort) values
     ('p1', 'i1', 'Thiết kế logo', '3 phương án ban đầu, chọn 1 để hoàn thiện. Bàn giao file in và file dùng trên mạng.', 2, 2, 0),
@@ -315,11 +493,8 @@ begin
     ('r18', 'p8', 'extra', 'web', 10, 'accepted', 'Thêm trang đặt lịch hẹn có chọn giờ', 'Anh muốn khách chọn được giờ khám ngay trên web.', 'Phạm vi chỉ có nút mở Zalo, không có hệ thống đặt lịch.', 'Nút đặt lịch qua Zalo', 'Hải Yến', 'Ngọc Lan', now() - interval '4 days' - interval '17 seconds'),
     ('r19', 'p8', 'in', 'web', 0.5, 'free', 'Cập nhật số điện thoại ở chân trang', 'Đổi số điện thoại cuối trang thành số mới giúp anh.', 'Thuộc hạng mục Website 6 trang, còn lượt sửa.', 'Website 6 trang', 'Minh Quân', 'Ngọc Lan', now() - interval '8 days' - interval '18 seconds');
 
-  insert into public.members (id, name, email, role, status, sort) values
-    ('sample-m1', 'Ngọc Lan', 'lan@vidu.vn', 'leader', 'active', 100),
-    ('sample-m2', 'Minh Quân', 'quan@vidu.vn', 'member', 'active', 101),
-    ('sample-m3', 'Hải Yến', 'yen@vidu.vn', 'member', 'active', 102),
-    ('sample-m4', 'Đức Anh', 'ducanh@vidu.vn', 'member', 'locked', 103);
+  -- Người phụ trách mẫu: Minh Quân (hoặc tài khoản demo Member nếu có), Hải Yến, Ngọc Lan
+  perform public.sync_demo_member();
 end $$;
 
 revoke execute on function public.reset_sample_data() from public, anon;
