@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useLookups, useStore } from "@/lib/store";
 import type { Project } from "@/lib/types";
+import SaveButton, { useSaveFlow } from "./SaveButton";
 
 /**
  * Thông tin dự án và người phụ trách.
@@ -19,7 +20,8 @@ export default function ProjectInfo({ p }: { p: Project }) {
   const leader = role === "leader";
   const c = client(p.clientId);
   const [name, setName] = useState(p.name);
-  const [saved, setSaved] = useState(false);
+  const nameDirty = Boolean(name.trim()) && name.trim() !== p.name;
+  const nameSave = useSaveFlow(nameDirty);
   const active = members.filter((m) => m.status === "active");
 
   const who = (id: string | null | undefined) => (!id ? tc("noAssigneeShort") : id === meId ? tc("you") : memberName(id) || tc("noAssigneeShort"));
@@ -35,9 +37,10 @@ export default function ProjectInfo({ p }: { p: Project }) {
 
   const saveName = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || name.trim() === p.name) return;
-    updateProject(p.id, { name: name.trim(), updatedDaysAgo: 0 });
-    setSaved(true);
+    if (!nameDirty) return;
+    const next = name.trim();
+    setName(next);
+    nameSave.run(() => updateProject(p.id, { name: next, updatedDaysAgo: 0 }));
   };
 
   return (
@@ -57,10 +60,9 @@ export default function ProjectInfo({ p }: { p: Project }) {
         <form className="field small" onSubmit={saveName}>
           <label htmlFor="pi-name">{t("name")}</label>
           <div className="row" style={{ gap: 8, flexWrap: "nowrap" }}>
-            <input id="pi-name" className="input sm" value={name} onChange={(e) => { setName(e.target.value); setSaved(false); }} />
-            <button type="submit" className="btn btn-secondary btn-small" disabled={!name.trim() || name.trim() === p.name}>{t("save")}</button>
+            <input id="pi-name" className="input sm" value={name} onChange={(e) => setName(e.target.value)} />
+            <SaveButton state={nameSave.state} label={t("save")} />
           </div>
-          {saved && <span className="hint" role="status">{t("saved")}</span>}
         </form>
         <div className="field small">
           <span className="label-like">{t("progress")}</span>

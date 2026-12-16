@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { IconTrash } from "@/components/Icons";
+import MemberName from "@/components/MemberName";
+import SaveButton, { useSaveFlow } from "@/components/SaveButton";
 import { useStore } from "@/lib/store";
 import type { Member, Role, WorkType } from "@/lib/types";
 
@@ -17,7 +19,8 @@ export default function SettingsPage() {
   const [adding, setAdding] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [rates, setRates] = useState<(Omit<WorkType, "rate"> & { rate: string })[]>(() => workTypes.map((w) => ({ ...w, rate: String(w.rate) })));
-  const [saved, setSaved] = useState(false);
+  const [ratesDirty, setRatesDirty] = useState(false);
+  const ratesSave = useSaveFlow(ratesDirty);
 
   if (role !== "leader") {
     return (
@@ -53,12 +56,16 @@ export default function SettingsPage() {
     p: projects.filter((p) => p.assigneeId === id).length,
   });
   const patchRate = (id: string, p: Partial<{ name: string; rate: string }>) => {
-    setSaved(false);
+    setRatesDirty(true);
     setRates((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)));
   };
   const saveRates = () => {
-    setWorkTypes(rates.filter((r) => r.name.trim()).map((r) => ({ id: r.id, name: r.name.trim(), rate: Math.max(0, Number(r.rate) || 0) })));
-    setSaved(true);
+    const next = rates.filter((r) => r.name.trim()).map((r) => ({ id: r.id, name: r.name.trim(), rate: Math.max(0, Number(r.rate) || 0) }));
+    ratesSave.run(async () => {
+      const ok = await setWorkTypes(next);
+      if (ok) setRatesDirty(false);
+      return ok;
+    });
   };
   const reset = async () => {
     if (!window.confirm(t("resetConfirm"))) return;
@@ -120,7 +127,11 @@ export default function SettingsPage() {
                   const n = load(m.id);
                   return (
                     <tr key={m.id}>
-                      <th scope="row" style={{ padding: "12px 16px", verticalAlign: "middle" }}>{m.name || t("invitedName")}</th>
+                      <th scope="row" style={{ padding: "12px 16px", verticalAlign: "middle" }}>
+                        {/* Trưởng nhóm đổi được tên mọi người, kể cả mình. Tài khoản dùng thử chỉ đổi tên thành viên mẫu.
+                            Không đổi tên 2 tài khoản dùng thử: app tự đặt lại tên của chúng mỗi lần đăng nhập. */}
+                        <MemberName m={m} canRename={!realAccount && !m.demo} />
+                      </th>
                       <td style={{ padding: "12px 16px", verticalAlign: "middle", color: "var(--ink-2)" }}>{m.email}</td>
                       <td style={{ padding: "12px 16px", verticalAlign: "middle" }}>
                         {fixed ? <span style={{ fontWeight: 500 }}>{tc(m.role)}</span> : (
@@ -199,17 +210,16 @@ export default function SettingsPage() {
                         <span className="hint" style={{ whiteSpace: "nowrap" }}>{t("perHour")}</span>
                       </span>
                     </td>
-                    <td><button type="button" className="btn-icon" aria-label={t("delOf", { name: r.name })} onClick={() => { setSaved(false); setRates((rs) => rs.filter((x) => x.id !== r.id)); }}><IconTrash /></button></td>
+                    <td><button type="button" className="btn-icon" aria-label={t("delOf", { name: r.name })} onClick={() => { setRatesDirty(true); setRates((rs) => rs.filter((x) => x.id !== r.id)); }}><IconTrash /></button></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <div className="row" style={{ justifyContent: "space-between" }}>
-            <button type="button" className="btn btn-secondary" style={{ fontSize: 15 }} onClick={() => { setSaved(false); setRates((rs) => [...rs, { id: `w${Date.now()}`, name: "", rate: "" }]); }}>{t("addType")}</button>
+            <button type="button" className="btn btn-secondary" style={{ fontSize: 15 }} onClick={() => { setRatesDirty(true); setRates((rs) => [...rs, { id: `w${Date.now()}`, name: "", rate: "" }]); }}>{t("addType")}</button>
             <div className="row">
-              {saved && <span style={{ fontSize: 15, fontWeight: 600, color: "#166534" }} role="status">{t("saved")}</span>}
-              <button type="button" className="btn btn-primary" onClick={saveRates}>{t("save")}</button>
+              <SaveButton state={ratesSave.state} label={t("save")} type="button" onClick={saveRates} small={false} />
             </div>
           </div>
         </section>

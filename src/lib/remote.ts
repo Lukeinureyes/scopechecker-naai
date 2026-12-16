@@ -202,6 +202,13 @@ export async function addMemberByEmail(sb: SupabaseClient, email: string): Promi
   return data as "added" | "exists" | "not_found" | "demo";
 }
 
+/** Trưởng nhóm đổi tên thành viên. Kho dữ liệu kiểm tra quyền (hàm rename_member trong supabase/setup.sql). */
+export async function renameMember(sb: SupabaseClient, id: string, name: string) {
+  const { data, error } = await sb.rpc("rename_member", { p_id: id, p_name: name });
+  if (error) throw new Error(error.message);
+  return data as "ok" | "name" | "demo" | "not_found";
+}
+
 /** Lưu danh sách thành viên: đổi vai, khóa / mở khóa, xóa */
 export async function saveMembers(sb: SupabaseClient, before: Member[], after: Member[]) {
   for (const m of after) {

@@ -33,7 +33,11 @@
     "assigneeYou": "You're responsible",
     "noAssignee": "No one responsible yet",
     "noAssigneeShort": "Unassigned",
-    "you": "You"
+    "you": "You",
+    "save": "Save",
+    "saving": "Saving…",
+    "savedOk": "Saved",
+    "nothingToSave": "No changes to save"
   },
   "nav": {
     "home": "Projects",
@@ -414,7 +418,16 @@
     "colLoad": "Responsible for",
     "loadText": "{c} clients · {p} projects",
     "demoAccount": "Demo account",
-    "realAccount": "Real account"
+    "realAccount": "Real account",
+    "rename": "Rename",
+    "renameOf": "Rename {name}",
+    "newNameOf": "New name for {name}",
+    "renameCancel": "Cancel",
+    "renameErr": {
+      "name": "The name must be 1 to 60 characters.",
+      "demo": "Demo accounts cannot rename real accounts.",
+      "error": "Could not rename. Please try again in a few minutes."
+    }
   },
   "access": {
     "noneTitle": "This account can't use the app yet",

@@ -11,6 +11,7 @@ import * as seed from "./mock-data";
 import * as remoteApi from "./remote";
 import type { AppData, RemoteState } from "./remote";
 import { createClient } from "./supabase/client";
+import { initialsOf } from "./supabase/config";
 import type { Client, Member, Project, Request, Role, WorkType } from "./types";
 
 const KEY = "sc_demo_v1";
@@ -69,7 +70,8 @@ type Store = AppData & {
   access: Access;
   updateRequest: (id: string, patch: Partial<Request>) => void;
   addRequests: (list: Request[]) => void;
-  updateProject: (id: string, patch: Partial<Project>) => void;
+  /** Trả về true khi đã lưu xong (hoặc ở bản thử không có kho dữ liệu) */
+  updateProject: (id: string, patch: Partial<Project>) => Promise<boolean>;
   addProject: (p: Project) => void;
   addClient: (c: Client) => void;
   /** Tìm khách theo tên (trong những khách mình được xem); chưa có thì tạo mới, mình phụ trách. Trả về mã khách. */
@@ -79,7 +81,9 @@ type Store = AppData & {
   addMember: (email: string) => Promise<"added" | "exists" | "not_found" | "demo" | "error">;
 
   setMembers: (m: Member[]) => void;
-  setWorkTypes: (w: WorkType[]) => void;
+  setWorkTypes: (w: WorkType[]) => Promise<boolean>;
+  /** Trưởng nhóm đổi tên một thành viên */
+  renameMember: (id: string, name: string) => Promise<"ok" | "name" | "demo" | "not_found" | "error">;
   /** Đưa dữ liệu về như ban đầu. Trả về false nếu không làm được. */
   resetDemo: () => Promise<boolean>;
 };
@@ -142,16 +146,22 @@ export function StoreProvider({
    * Ghi vào Supabase ở chế độ đăng nhập thật; lỗi thì báo cho người dùng.
    * Các lần ghi chạy lần lượt theo thứ tự bấm (ví dụ tạo khách xong rồi mới tạo dự án của khách đó).
    */
-  const queue = useRef<Promise<void>>(Promise.resolve());
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
   const persist = useCallback(
-    (job: (sb: ReturnType<typeof createClient>) => Promise<void>) => {
-      if (!isRemote) return;
-      queue.current = queue.current
+    (job: (sb: ReturnType<typeof createClient>) => Promise<void>): Promise<boolean> => {
+      if (!isRemote) return Promise.resolve(true);
+      const done = queue.current
         .then(() => job(createClient()))
-        .catch((e) => {
-          console.error("Không lưu được vào Supabase:", e instanceof Error ? e.message : e);
-          setSaveError(true);
-        });
+        .then(
+          () => true,
+          (e) => {
+            console.error("Không lưu được vào Supabase:", e instanceof Error ? e.message : e);
+            setSaveError(true);
+            return false;
+          },
+        );
+      queue.current = done;
+      return done;
     },
     [isRemote],
   );
@@ -164,7 +174,12 @@ export function StoreProvider({
       ...shown,
       role,
       setRole,
-      user: authUser ?? seed.CURRENT_USERS[role],
+      // Tên hiển thị lấy theo danh sách thành viên (trưởng nhóm có thể đã đổi tên)
+      user: (() => {
+        const base = authUser ?? seed.CURRENT_USERS[role];
+        const mine = data.members.find((m) => m.id === meId)?.name?.trim();
+        return mine && mine !== base.name ? { ...base, name: mine, initials: initialsOf(mine) } : base;
+      })(),
       meId,
       isDemo: Boolean(isRemote && data.members.find((m) => m.id === meId)?.demo),
       workspaceName: isRemote ? (remote?.workspaceName ?? null) : null,
@@ -200,7 +215,7 @@ export function StoreProvider({
         const before = latest.current.projects.find((p) => p.id === id);
         setData((d) => ({ ...d, projects: d.projects.map((p) => (p.id === id ? { ...p, ...patch } : p)) }));
         latest.current = { ...latest.current, projects: latest.current.projects.map((p) => (p.id === id ? { ...p, ...patch } : p)) };
-        if (before) persist((sb) => remoteApi.saveProject(sb, before, patch));
+        return before ? persist((sb) => remoteApi.saveProject(sb, before, patch)) : Promise.resolve(false);
       },
       addProject: (p) => {
         setData((d) => ({ ...d, projects: [p, ...d.projects] }));
@@ -257,7 +272,23 @@ export function StoreProvider({
         const before = latest.current.workTypes;
         setData((d) => ({ ...d, workTypes }));
         latest.current = { ...latest.current, workTypes };
-        persist((sb) => remoteApi.saveWorkTypes(sb, before, workTypes));
+        return persist((sb) => remoteApi.saveWorkTypes(sb, before, workTypes));
+      },
+      renameMember: async (id, name) => {
+        const clean = name.trim();
+        if (!clean || clean.length > 60) return "name";
+        const old = latest.current.members.find((m) => m.id === id);
+        if (!old) return "not_found";
+        const put = (n: string) => {
+          setData((d) => ({ ...d, members: d.members.map((m) => (m.id === id ? { ...m, name: n } : m)) }));
+          latest.current = { ...latest.current, members: latest.current.members.map((m) => (m.id === id ? { ...m, name: n } : m)) };
+        };
+        put(clean);
+        const out: { res: "ok" | "name" | "demo" | "not_found" | "error" } = { res: "error" };
+        const ok = await persist(async (sb) => { out.res = await remoteApi.renameMember(sb, id, clean); });
+        if (!isRemote) return "ok";
+        if (!ok || out.res !== "ok") put(old.name);
+        return ok ? out.res : "error";
       },
       resetDemo: async () => {
         if (!isRemote || !authUser) {

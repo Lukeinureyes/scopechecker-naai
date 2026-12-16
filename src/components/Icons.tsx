@@ -53,3 +53,6 @@ export const IconMail = ({ size = 30, color = "#166534" }: P) => (
 export const IconCircle = ({ size = 18, color = "#6B7280" }: P) => (
   <svg {...base(size, color, 2)}><circle cx="12" cy="12" r="8" /></svg>
 );
+export const IconEdit = ({ size = 16, color = "currentColor" }: P) => (
+  <svg {...base(size, color, 2)}><path d="M4 20h4L19 9l-4-4L4 16v4z" /><path d="M13 7l4 4" /></svg>
+);

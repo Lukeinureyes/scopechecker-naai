@@ -33,7 +33,11 @@
     "assigneeYou": "Bạn phụ trách",
     "noAssignee": "Chưa giao người phụ trách",
     "noAssigneeShort": "Chưa giao ai",
-    "you": "Bạn"
+    "you": "Bạn",
+    "save": "Lưu",
+    "saving": "Đang lưu…",
+    "savedOk": "Đã lưu",
+    "nothingToSave": "Chưa có thay đổi để lưu"
   },
   "nav": {
     "home": "Dự án",
@@ -414,7 +418,16 @@
     "colLoad": "Đang phụ trách",
     "loadText": "{c} khách · {p} dự án",
     "demoAccount": "Tài khoản dùng thử",
-    "realAccount": "Tài khoản thật"
+    "realAccount": "Tài khoản thật",
+    "rename": "Đổi tên",
+    "renameOf": "Đổi tên {name}",
+    "newNameOf": "Tên mới của {name}",
+    "renameCancel": "Hủy",
+    "renameErr": {
+      "name": "Tên cần từ 1 đến 60 ký tự.",
+      "demo": "Tài khoản dùng thử không đổi được tên tài khoản thật.",
+      "error": "Chưa đổi được tên. Thử lại sau ít phút."
+    }
   },
   "access": {
     "noneTitle": "Tài khoản chưa dùng được app",

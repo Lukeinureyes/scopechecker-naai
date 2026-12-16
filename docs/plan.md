@@ -39,7 +39,7 @@ Bản thiết kế bấm thử: https://claude.ai/artifact/STuoTvhMz9oZVGwkCUSbF
 6. **Kiểm tra tin nhắn** (màn chính, ưu tiên máy tính): bên trái chọn dự án, dán tin nhắn khách, bấm **Kiểm tra**; bên phải hiện kết quả. Trên điện thoại hai phần xếp chồng lên nhau. App hiện từng yêu cầu được tách ra dưới dạng thẻ, gồm nhãn màu, lý do bằng tiếng Việt, hạng mục liên quan, loại việc, số giờ và số tiền ước tính. Bấm "Lưu vào nhật ký" thì các yêu cầu chuyển sang trạng thái "Chờ duyệt".
 7. **Chờ duyệt** (trưởng nhóm làm, thành viên chỉ xem): gom yêu cầu chờ duyệt của mọi dự án. Trưởng nhóm sửa được nhãn, số giờ, loại việc, rồi chọn: Làm miễn phí / Đã báo giá / Cần hỏi lại khách. Với việc đã báo giá, sau đó bấm tiếp: Khách đồng ý / Khách từ chối.
 8. **Cài đặt** (chỉ trưởng nhóm):
-   - Thành viên: danh sách, đổi vai, khóa tài khoản. Mời qua email để giai đoạn 2; tài khoản mới tạo trong Supabase.
+   - Thành viên: danh sách, thêm bằng email (tài khoản tạo sẵn trong Supabase), đổi tên, đổi vai, khóa tài khoản. Trưởng nhóm đổi được tên mọi người, kể cả mình (16/12/2026). Mời qua email để giai đoạn 2.
    - Loại việc và đơn giá theo giờ.
 9. **Pipeline yêu cầu:** theo dõi mọi yêu cầu của mọi dự án theo 5 cột: Chờ duyệt → Cần hỏi lại khách → Đã báo giá → Khách đồng ý → Đã đóng (làm miễn phí hoặc khách từ chối). Mỗi cột ghi số yêu cầu và tổng tiền; lọc được theo dự án; bấm thẻ để xem chi tiết.
    - Trên máy tính: thấy cả 5 cột cùng lúc.
