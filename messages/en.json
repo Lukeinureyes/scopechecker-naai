@@ -268,7 +268,32 @@
     "savedTitle": "{n} requests saved",
     "savedSub": "The requests are now Pending approval. The team lead will decide: do it free or send a quote.",
     "toApprovals": "Open pending approvals",
-    "another": "Check another message"
+    "another": "Check another message",
+    "agentWorking": "The agent is looking things up and labelling…",
+    "agentHint": "The AI is reviewing the locked scope, revisions used, rates and this project's past requests. This usually takes about 20–60 seconds.",
+    "calls": "used {n} AI calls",
+    "aiRef": "Error code to share with the app maker: {ref}",
+    "steps": {
+      "title": "Steps the agent took",
+      "get_locked_scope": "Read the locked scope and revisions used: {n} items",
+      "get_rates": "Looked up rates: {n} work types",
+      "find_past_requests": "Searched this project's past requests: found {n}",
+      "submit_results": "Labelled and estimated: {n} requests",
+      "other": "Used tool {name}",
+      "keyword": "(keyword: “{keyword}”)"
+    },
+    "ai": {
+      "empty": "Paste the client's message before pressing Check.",
+      "tooLong": "The message is too long (about 4,000 characters max). Split it into several checks.",
+      "noAccess": "This account can't use the AI yet. Please sign in again.",
+      "notLocked": "This project's scope isn't locked yet, so there's nothing to compare against. Lock the scope first.",
+      "noKey": "The AI isn't set up (no AI key, or the key is wrong).",
+      "quota": "Today's free AI quota is used up. It resets around 2–3 pm Vietnam time.",
+      "rate": "The AI is getting too many requests at once. Wait about a minute and try again.",
+      "busy": "The AI server is busy (the app already retried). Try again in a few minutes.",
+      "bad": "The AI's answer wasn't in the expected format. Press Check again.",
+      "generic": "Couldn't reach the AI. Try again in a few minutes."
+    }
   },
   "approvals": {
     "title": "Pending approval",

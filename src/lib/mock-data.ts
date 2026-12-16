@@ -154,7 +154,7 @@ export const SAMPLE_MESSAGE =
   "Em ơi, đổi giúp chị màu logo sang xanh rêu nhé. Trang chủ sửa giờ mở cửa thành 7h–22h.\nThêm cho chị trang Tuyển dụng, với làm luôn mấy cái banner Facebook cho ngày khai trương nha.";
 
 /**
- * GIẢ LẬP AI phân loại tin nhắn. Bước 9 sẽ thay hàm này bằng lời gọi AI thật.
+ * GIẢ LẬP AI phân loại tin nhắn: chỉ dùng khi chạy thử trên máy mà chưa có key AI (bản thật dùng agent ở src/lib/ai/check.ts).
  * Với dự án quán cà phê Mộc trả về đúng 4 yêu cầu trong bản thiết kế;
  * dự án khác trả về một kết quả mẫu dựa trên câu đầu của tin nhắn.
  */
@@ -174,7 +174,7 @@ export function fakeCheck(projectId: string, message: string, project?: Project)
   ];
 }
 
-/** GIẢ LẬP AI tách hạng mục từ văn bản phạm vi. Bước 8 sẽ thay bằng AI thật. */
+/** GIẢ LẬP AI tách hạng mục: chỉ dùng khi chạy thử trên máy mà chưa có key AI (bản thật ở src/lib/ai/scope.ts). */
 export function fakeSplitScope(raw: string): { name: string; desc: string; maxRev: number | null }[] {
   const lines = raw.split("\n").map((l) => l.trim()).filter((l) => /^\d+[.)]/.test(l));
   if (lines.length === 0) return [{ name: raw.trim().slice(0, 60) || "Hạng mục 1", desc: "", maxRev: null }];

@@ -7,7 +7,9 @@ import { useState } from "react";
 import { KindChip } from "@/components/Chips";
 import { IconChat, IconCheck, IconSearch } from "@/components/Icons";
 import { useFormat } from "@/lib/format";
-import { SAMPLE_MESSAGE, fakeCheck } from "@/lib/mock-data";
+import { SAMPLE_MESSAGE } from "@/lib/mock-data";
+import type { StepSummary } from "@/lib/ai/check";
+import { checkMessage } from "./actions";
 import { useLookups, useStore } from "@/lib/store";
 import { KINDS, type CheckResult } from "@/lib/types";
 
@@ -17,7 +19,7 @@ export default function CheckScreen() {
   const f = useFormat();
   const params = useSearchParams();
   const { projects, user, addRequests } = useStore();
-  const { project, workType, amountOf } = useLookups();
+  const { workType, amountOf } = useLookups();
   const choices = projects.filter((p) => p.scopeStatus === "locked" && !p.done);
   const wanted = params.get("project");
   const [pid, setPid] = useState(choices.find((p) => p.id === wanted)?.id ?? choices[0]?.id ?? "");
@@ -25,25 +27,44 @@ export default function CheckScreen() {
   const [stage, setStage] = useState<"empty" | "checking" | "result" | "saved">("empty");
   const [results, setResults] = useState<CheckResult[]>([]);
   const [error, setError] = useState("");
+  const [errRef, setErrRef] = useState("");
+  const [steps, setSteps] = useState<StepSummary[]>([]);
+  const [calls, setCalls] = useState(0);
+  const [checkId, setCheckId] = useState<string | undefined>();
 
-  const run = () => {
+  const run = async () => {
     if (!msg.trim()) {
       setError(t("emptyMsg"));
+      setErrRef("");
       return;
     }
+    const prev = stage;
     setError("");
+    setErrRef("");
     setStage("checking");
-    // Giả lập thời gian AI suy nghĩ. Bước 9 thay bằng AI thật.
-    setTimeout(() => {
-      setResults(fakeCheck(pid, msg, project(pid)));
-      setStage("result");
-    }, 700);
+    let res: Awaited<ReturnType<typeof checkMessage>>;
+    try {
+      res = await checkMessage(pid, msg);
+    } catch {
+      res = { ok: false, error: "generic" };
+    }
+    if (!res.ok) {
+      setError(t(`ai.${res.error}`));
+      setErrRef(res.ref ?? "");
+      setStage(prev === "result" ? "result" : "empty");
+      return;
+    }
+    setResults(res.results);
+    setSteps(res.steps);
+    setCalls(res.calls);
+    setCheckId(res.checkId);
+    setStage("result");
   };
 
   const save = () => {
     const stamp = Date.now();
     addRequests(
-      results.map((r, i) => ({ ...r, id: `r${stamp}-${i}`, projectId: pid, status: "pending" as const, sentBy: user.name, daysAgo: 0 })),
+      results.map((r, i) => ({ ...r, id: `r${stamp}-${i}`, projectId: pid, status: "pending" as const, sentBy: user.name, daysAgo: 0, ...(checkId ? { checkId } : {}) })),
     );
     setStage("saved");
   };
@@ -71,6 +92,7 @@ export default function CheckScreen() {
             <span className="hint" style={{ fontSize: 13 }}>{t("msgHint")}</span>
           </div>
           {error && <p className="error" role="alert">{error}</p>}
+          {error && errRef && <span className="hint">{t("aiRef", { ref: errRef })}</span>}
           <button type="button" className="btn btn-primary btn-lg" style={{ minHeight: 54 }} onClick={run} disabled={stage === "checking" || !pid}>
             <IconSearch />{stage === "checking" ? t("checking") : stage === "empty" ? t("check") : t("recheck")}
           </button>
@@ -80,8 +102,8 @@ export default function CheckScreen() {
           {(stage === "empty" || stage === "checking") && (
             <div className="empty-box">
               <IconChat size={40} color="#5B6170" />
-              <p style={{ fontSize: 18, fontWeight: 600, color: "var(--ink)" }}>{stage === "checking" ? t("checking") : t("emptyTitle")}</p>
-              <p style={{ maxWidth: 440, fontSize: 15 }}>{t("emptySub")}</p>
+              <p style={{ fontSize: 18, fontWeight: 600, color: "var(--ink)" }}>{stage === "checking" ? t("agentWorking") : t("emptyTitle")}</p>
+              <p style={{ maxWidth: 440, fontSize: 15 }} role={stage === "checking" ? "status" : undefined}>{stage === "checking" ? t("agentHint") : t("emptySub")}</p>
               <div className="row" style={{ justifyContent: "center", gap: 8, marginTop: 8 }}>
                 {KINDS.map((k) => <KindChip key={k} kind={k} long icon={false} />)}
               </div>
@@ -94,6 +116,24 @@ export default function CheckScreen() {
                 <h2 style={{ fontSize: 22, lineHeight: 1.3 }}>{t("found", { n: results.length })}</h2>
                 <span style={{ fontSize: 15, color: "var(--ink-2)" }}>{t("totalLabel")} <b style={{ color: "var(--ink)" }}>{f.money(total)}</b></span>
               </div>
+              {steps.length > 0 && (
+                <section className="card agent-steps" aria-label={t("steps.title")}>
+                  <h3>{t("steps.title")}{calls > 0 && <span className="hint"> · {t("calls", { n: calls })}</span>}</h3>
+                  <ol>
+                    {steps.map((s, i) => (
+                      <li key={i}>
+                        <span className="num" aria-hidden="true">{i + 1}</span>
+                        <span>
+                          {["get_locked_scope", "get_rates", "find_past_requests", "submit_results"].includes(s.tool)
+                            ? t(`steps.${s.tool}`, { n: s.n })
+                            : t("steps.other", { name: s.tool })}
+                          {s.keyword && <span className="hint"> {t("steps.keyword", { keyword: s.keyword })}</span>}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
               <div className="result-grid">
                 {results.map((r, i) => {
                   const amt = amountOf(r);

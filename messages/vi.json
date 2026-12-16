@@ -268,7 +268,32 @@
     "savedTitle": "Đã lưu {n} yêu cầu",
     "savedSub": "Các yêu cầu đang ở trạng thái Chờ duyệt. Trưởng nhóm sẽ quyết định làm miễn phí hay báo giá.",
     "toApprovals": "Xem danh sách Chờ duyệt",
-    "another": "Kiểm tra tin nhắn khác"
+    "another": "Kiểm tra tin nhắn khác",
+    "agentWorking": "Agent đang tra cứu và phân loại…",
+    "agentHint": "AI đang xem phạm vi đã chốt, số lần sửa đã dùng, đơn giá và các yêu cầu cũ của dự án. Thường mất khoảng 20–60 giây.",
+    "calls": "đã dùng {n} lượt AI",
+    "aiRef": "Mã lỗi để báo cho người làm app: {ref}",
+    "steps": {
+      "title": "Các bước agent đã làm",
+      "get_locked_scope": "Đọc phạm vi đã chốt và số lần sửa đã dùng: {n} hạng mục",
+      "get_rates": "Tra đơn giá: {n} loại việc",
+      "find_past_requests": "Tìm yêu cầu trước đây của dự án: thấy {n} yêu cầu",
+      "submit_results": "Phân loại và ước tính: {n} yêu cầu",
+      "other": "Dùng công cụ {name}",
+      "keyword": "(từ khóa: “{keyword}”)"
+    },
+    "ai": {
+      "empty": "Hãy dán tin nhắn của khách trước khi bấm Kiểm tra.",
+      "tooLong": "Tin nhắn quá dài (tối đa khoảng 4.000 ký tự). Hãy tách thành nhiều lần kiểm tra.",
+      "noAccess": "Tài khoản này chưa dùng được AI. Hãy đăng nhập lại.",
+      "notLocked": "Dự án này chưa chốt phạm vi nên chưa so được. Hãy chốt phạm vi trước.",
+      "noKey": "AI chưa được cài đặt (chưa có key AI hoặc key không đúng).",
+      "quota": "Đã hết lượt AI miễn phí hôm nay. Lượt mới có lại vào khoảng 14–15 giờ chiều (giờ Việt Nam).",
+      "rate": "AI đang nhận quá nhiều yêu cầu cùng lúc. Đợi khoảng 1 phút rồi bấm lại.",
+      "busy": "Máy chủ AI đang bận (app đã tự thử lại). Thử lại sau vài phút.",
+      "bad": "AI trả lời không đúng khuôn. Hãy bấm Kiểm tra lại.",
+      "generic": "Chưa gọi được AI. Thử lại sau ít phút."
+    }
   },
   "approvals": {
     "title": "Chờ duyệt",

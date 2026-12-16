@@ -56,6 +56,8 @@ export type Request = {
   sentBy: string;
   daysAgo: number;
   decidedBy?: string;
+  /** Lần kiểm tra bằng AI đã tạo ra yêu cầu này (nếu có) */
+  checkId?: string;
 };
 
 export type Member = {

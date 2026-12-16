@@ -78,6 +78,7 @@ export async function fetchAll(sb: SupabaseClient, userId: string): Promise<Remo
         item: r.item,
         sentBy: r.sent_by,
         decidedBy: r.decided_by ?? undefined,
+        checkId: r.check_id ?? undefined,
         daysAgo: daysSince(r.created_at),
       })),
       members: members.map((m) => ({
@@ -107,6 +108,7 @@ const requestRow = (r: Partial<Request>): Row => {
   if (r.reason !== undefined) row.reason = r.reason;
   if (r.item !== undefined) row.item = r.item;
   if (r.sentBy !== undefined) row.sent_by = r.sentBy;
+  if (r.checkId !== undefined) row.check_id = r.checkId;
   if ("decidedBy" in r) row.decided_by = r.decidedBy ?? null;
   return row;
 };

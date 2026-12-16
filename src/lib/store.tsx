@@ -125,8 +125,26 @@ export function StoreProvider({
       signedIn,
       access,
       updateRequest: (id, patch) => {
+        const old = latest.current.requests.find((r) => r.id === id);
         setData((d) => ({ ...d, requests: d.requests.map((r) => (r.id === id ? { ...r, ...patch } : r)) }));
+        latest.current = { ...latest.current, requests: latest.current.requests.map((r) => (r.id === id ? { ...r, ...patch } : r)) };
         persist((sb) => remoteApi.saveRequest(sb, id, patch));
+
+        // Tự đếm lần sửa: duyệt "Làm miễn phí" cho một yêu cầu sửa (nhãn Trong phạm vi hoặc Vượt số lần sửa)
+        // của hạng mục có giới hạn lần sửa thì cộng 1; hoàn tác thì trừ 1.
+        if (!old || patch.status === undefined) return;
+        const wasFree = old.status === "free";
+        const nowFree = patch.status === "free";
+        const kind = patch.kind ?? old.kind;
+        if (wasFree === nowFree || (kind !== "in" && kind !== "over")) return;
+        const proj = latest.current.projects.find((p) => p.id === old.projectId);
+        const item = proj?.items.find((i) => i.name.trim().toLowerCase() === old.item.trim().toLowerCase());
+        if (!proj || !item || item.maxRev === null || item.maxRev <= 0) return;
+        const delta = nowFree ? 1 : -1;
+        const items = proj.items.map((i) => (i === item ? { ...i, usedRev: Math.max(0, i.usedRev + delta) } : i));
+        setData((d) => ({ ...d, projects: d.projects.map((p) => (p.id === proj.id ? { ...p, items } : p)) }));
+        latest.current = { ...latest.current, projects: latest.current.projects.map((p) => (p.id === proj.id ? { ...p, items } : p)) };
+        persist((sb) => remoteApi.saveProject(sb, proj, { items }));
       },
       addRequests: (list) => {
         setData((d) => ({ ...d, requests: [...list, ...d.requests] }));

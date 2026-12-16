@@ -1,7 +1,7 @@
 // Gọi AI (Gemini). Mọi lời gọi AI của app đều đi qua file này, và CHỈ chạy ở phía máy chủ,
 // nên key AI không bao giờ xuống trình duyệt. Chỉ import file này từ server action hoặc route.
 // Cài đặt (trong .env.local hoặc Vercel): GEMINI_API_KEY, AI_MODEL, AI_THINKING_LEVEL.
-import { ApiError, GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { ApiError, type Content, FunctionCallingConfigMode, GoogleGenAI, type Part, ThinkingLevel } from "@google/genai";
 
 export const AI_MODEL = process.env.AI_MODEL || "gemini-4-hydrogen";
 const LEVELS: Record<string, ThinkingLevel> = {
@@ -85,6 +85,87 @@ export async function generateJson<T>(opts: { system: string; prompt: string; sc
     const err = toAiError(e);
     // Chỉ ghi loại lỗi và lời nhắn của Google, không ghi key hay nội dung khách dán.
     console.error(`Lỗi khi gọi AI (${err.code}):`, err.message.slice(0, 300));
+    throw err;
+  }
+}
+
+/* ---------- Agent: AI tự gọi công cụ để tra dữ liệu ---------- */
+
+export type AgentTool = {
+  name: string;
+  description: string;
+  /** Khuôn tham số (JSON Schema) */
+  parameters: object;
+  /** Chạy công cụ ở máy chủ và trả kết quả cho AI. Công cụ kết thúc thì không cần run. */
+  run?: (args: Record<string, unknown>) => unknown;
+};
+
+export type AgentStep = { tool: string; args: Record<string, unknown>; result: unknown };
+
+/**
+ * Cho AI làm việc theo kiểu agent: AI chọn công cụ để tra dữ liệu, app chạy công cụ và gửi kết quả lại,
+ * lặp lại cho đến khi AI gọi công cụ kết thúc (finalTool). Mỗi vòng là một lượt gọi AI.
+ * Vòng cuối cùng bắt buộc AI gọi công cụ kết thúc, để không tốn quá maxTurns lượt.
+ */
+export async function runAgent(opts: {
+  system: string;
+  prompt: string;
+  tools: AgentTool[];
+  finalTool: string;
+  maxTurns?: number;
+}): Promise<{ final: Record<string, unknown>; steps: AgentStep[]; calls: number; tokens: number | null }> {
+  const maxTurns = opts.maxTurns ?? 3;
+  const steps: AgentStep[] = [];
+  const contents: Content[] = [{ role: "user", parts: [{ text: opts.prompt }] }];
+  const declarations = opts.tools.map((t) => ({ name: t.name, description: t.description, parametersJsonSchema: t.parameters }));
+  let calls = 0;
+  let tokens: number | null = null;
+  try {
+    for (let turn = 1; turn <= maxTurns; turn++) {
+      const last = turn === maxTurns;
+      const res = await getClient().models.generateContent({
+        model: AI_MODEL,
+        contents,
+        config: {
+          systemInstruction: opts.system,
+          tools: [{ functionDeclarations: declarations }],
+          toolConfig: {
+            functionCallingConfig: { mode: FunctionCallingConfigMode.ANY, ...(last ? { allowedFunctionNames: [opts.finalTool] } : {}) },
+          },
+          thinkingConfig: { thinkingLevel: AI_THINKING_LEVEL },
+        },
+      });
+      calls++;
+      const used = res.usageMetadata?.totalTokenCount;
+      if (typeof used === "number") tokens = (tokens ?? 0) + used;
+
+      const fcs = res.functionCalls ?? [];
+      const modelTurn = res.candidates?.[0]?.content;
+      if (!fcs.length || !modelTurn) throw new AiError("bad", "no tool call");
+      // Gửi lại nguyên lượt trả lời của AI (kể cả phần "chữ ký suy nghĩ") để AI nhớ mạch.
+      contents.push(modelTurn);
+
+      const final = fcs.find((fc) => fc.name === opts.finalTool);
+      if (final) return { final: (final.args ?? {}) as Record<string, unknown>, steps, calls, tokens };
+
+      const parts: Part[] = fcs.map((fc) => {
+        const tool = opts.tools.find((t) => t.name === fc.name);
+        const args = (fc.args ?? {}) as Record<string, unknown>;
+        let result: unknown;
+        try {
+          result = tool?.run ? tool.run(args) : { error: "Không có công cụ này" };
+        } catch {
+          result = { error: "Công cụ bị lỗi" };
+        }
+        steps.push({ tool: fc.name ?? "?", args, result });
+        return { functionResponse: { id: fc.id, name: fc.name, response: { result } } };
+      });
+      contents.push({ role: "user", parts });
+    }
+    throw new AiError("bad", "agent did not finish");
+  } catch (e) {
+    const err = toAiError(e);
+    console.error(`Lỗi khi chạy agent (${err.code}) sau ${calls} lượt:`, err.message.slice(0, 300));
     throw err;
   }
 }
