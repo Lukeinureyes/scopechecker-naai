@@ -416,3 +416,9 @@ h1, h2, h3, p { margin: 0; }
   .aw-hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .aw-fab { transition: none; } }
+
+/* Khung chờ khi chuyển trang */
+.skel { border-radius: 12px; background: linear-gradient(90deg, #eef0f3 25%, #f6f7f9 50%, #eef0f3 75%); background-size: 200% 100%; animation: skel 1.2s ease-in-out infinite; }
+.skel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-top: 8px; }
+@keyframes skel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }

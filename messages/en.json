@@ -27,7 +27,8 @@
     "toHome": "Back to projects",
     "saveError": "Your last change was not saved. Reload the page to see the latest data.",
     "reload": "Reload page",
-    "dismiss": "Close"
+    "dismiss": "Close",
+    "loading": "Loading page…"
   },
   "nav": {
     "home": "Projects",

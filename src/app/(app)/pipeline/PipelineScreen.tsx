@@ -120,8 +120,18 @@ function PhoneBoard({ initial, tabs, labels, children }: {
   const pills = useRef<(HTMLButtonElement | null)[]>([]);
   const lock = useRef({ until: 0, target: 0 });
   const raf = useRef(0);
+  const anim = useRef(0);
   const n = tabs.length;
   const motion = (): ScrollBehavior => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+
+  // Dừng hiệu ứng trượt (khi người dùng chạm vào màn hình giữa chừng)
+  const stopAnim = () => {
+    if (anim.current) cancelAnimationFrame(anim.current);
+    anim.current = 0;
+    if (swipe.current) swipe.current.style.scrollSnapType = "";
+    lock.current.until = 0;
+  };
+  useEffect(() => stopAnim, []);
 
   // Mở trang ở đúng cột (ví dụ khi quay lại từ màn duyệt)
   useEffect(() => {
@@ -142,8 +152,27 @@ function PhoneBoard({ initial, tabs, labels, children }: {
     i = Math.max(0, Math.min(n - 1, i));
     const el = swipe.current;
     if (el) {
-      lock.current = { until: Date.now() + 800, target: i };
-      el.scrollTo({ left: i * el.clientWidth, behavior: motion() });
+      // Trượt nhanh, cùng một thời gian dù sang cột bên cạnh hay cột ở xa
+      stopAnim();
+      const from = el.scrollLeft, to = i * el.clientWidth;
+      if (motion() === "auto" || Math.abs(to - from) < 2) {
+        el.scrollLeft = to;
+      } else {
+        lock.current = { until: Date.now() + 1000, target: i };
+        el.style.scrollSnapType = "none";
+        const start = performance.now(), dur = 200;
+        const step = (now: number) => {
+          const k = Math.min(1, (now - start) / dur);
+          el.scrollLeft = from + (to - from) * (1 - Math.pow(1 - k, 3));
+          if (k < 1) anim.current = requestAnimationFrame(step);
+          else {
+            anim.current = 0;
+            el.style.scrollSnapType = "";
+            lock.current.until = 0;
+          }
+        };
+        anim.current = requestAnimationFrame(step);
+      }
     }
     setCol(i);
   };
@@ -182,7 +211,7 @@ function PhoneBoard({ initial, tabs, labels, children }: {
         </div>
         <button type="button" className="round-btn" aria-label={labels.next} disabled={col === n - 1} onClick={() => go(col + 1)}><IconNext size={20} /></button>
       </div>
-      <div className="swipe noscroll" ref={swipe} onScroll={onScroll}>{children}</div>
+      <div className="swipe noscroll" ref={swipe} onScroll={onScroll} onTouchStart={stopAnim} onPointerDown={stopAnim}>{children}</div>
     </div>
   );
 }

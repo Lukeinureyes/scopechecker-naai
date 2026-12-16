@@ -27,7 +27,8 @@
     "toHome": "Về trang dự án",
     "saveError": "Chưa lưu được thay đổi vừa rồi. Tải lại trang để xem dữ liệu mới nhất.",
     "reload": "Tải lại trang",
-    "dismiss": "Đóng"
+    "dismiss": "Đóng",
+    "loading": "Đang tải trang…"
   },
   "nav": {
     "home": "Dự án",
