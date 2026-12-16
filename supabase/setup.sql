@@ -154,6 +154,29 @@ drop policy if exists "truong nhom xoa thanh vien" on public.members;
 create policy "truong nhom xoa thanh vien" on public.members for delete to authenticated
   using (public.is_leader() and not protected);
 
+-- ============ Quyền truy cập bảng (grant) ============
+-- Một số project Supabase mới không tự cấp quyền dùng bảng cho app. Đoạn này cấp rõ ràng:
+-- - authenticated (người đã đăng nhập): được đọc, thêm, sửa, xóa ở mức bảng; còn ai được làm gì
+--   cụ thể vẫn do các quy tắc Row Level Security ở trên quyết định.
+-- - service_role (máy chủ của app, dùng key quản trị): toàn quyền, để giữ tài khoản demo là trưởng nhóm.
+-- - anon (người chưa đăng nhập): không được đụng vào bảng nào.
+grant usage on schema public to anon, authenticated, service_role;
+
+revoke all on public.members, public.clients, public.work_types, public.projects,
+  public.scope_items, public.scope_events, public.checks, public.requests from anon;
+
+grant select, insert, update, delete on public.members, public.clients, public.work_types, public.projects,
+  public.scope_items, public.scope_events, public.checks, public.requests to authenticated;
+
+grant all on public.members, public.clients, public.work_types, public.projects,
+  public.scope_items, public.scope_events, public.checks, public.requests to service_role;
+
+-- Số thứ tự tự tăng của nhật ký chốt / mở khóa phạm vi
+grant usage, select on all sequences in schema public to authenticated, service_role;
+
+-- Hàm kiểm tra quyền dùng trong các quy tắc ở trên
+grant execute on function public.is_member(), public.is_leader() to authenticated, service_role;
+
 -- ============ Tài khoản mới tự thành Thành viên ============
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
