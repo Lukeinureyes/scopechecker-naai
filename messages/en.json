@@ -34,7 +34,6 @@
     "check": "Check message",
     "approvals": "Pending approval",
     "pipeline": "Pipeline",
-    "assistant": "Assistant",
     "settings": "Settings"
   },
   "labels": {
@@ -405,7 +404,6 @@
   },
   "assistant": {
     "title": "Assistant",
-    "sub": "Ask about projects, client requests and money. The AI looks up your team's data and answers (answers are in Vietnamese).",
     "logLabel": "Conversation with the assistant",
     "emptyTitle": "What would you like to know?",
     "emptySub": "Type a question below or tap a sample question. Each question usually uses 2 AI calls.",
@@ -452,7 +450,10 @@
       "this_month": "this month",
       "last_30_days": "last 30 days",
       "all": "all time"
-    }
+    },
+    "open": "Open assistant",
+    "close": "Close assistant",
+    "subShort": "The AI looks up your project data, then answers"
   },
   "eval": {
     "title": "AI accuracy test",

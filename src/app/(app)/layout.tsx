@@ -1,4 +1,5 @@
 import AccessNotice from "@/components/AccessNotice";
+import AssistantWidget from "@/components/assistant/AssistantWidget";
 import TopBar from "@/components/TopBar";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -6,6 +7,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <>
       <TopBar />
       <AccessNotice>{children}</AccessNotice>
+      <AssistantWidget />
     </>
   );
 }

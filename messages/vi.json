@@ -34,7 +34,6 @@
     "check": "Kiểm tra tin nhắn",
     "approvals": "Chờ duyệt",
     "pipeline": "Pipeline",
-    "assistant": "Trợ lý",
     "settings": "Cài đặt"
   },
   "labels": {
@@ -405,7 +404,6 @@
   },
   "assistant": {
     "title": "Trợ lý",
-    "sub": "Hỏi về dự án, yêu cầu của khách và tiền bằng tiếng Việt. AI tự tra dữ liệu của nhóm rồi trả lời.",
     "logLabel": "Cuộc trò chuyện với trợ lý",
     "emptyTitle": "Bạn muốn biết điều gì?",
     "emptySub": "Gõ câu hỏi bên dưới hoặc bấm một câu hỏi mẫu. Mỗi câu hỏi thường dùng 2 lượt AI.",
@@ -452,7 +450,10 @@
       "this_month": "tháng này",
       "last_30_days": "30 ngày qua",
       "all": "mọi thời gian"
-    }
+    },
+    "open": "Mở trợ lý",
+    "close": "Đóng trợ lý",
+    "subShort": "AI tự tra dữ liệu dự án rồi trả lời"
   },
   "eval": {
     "title": "Thử độ chính xác của AI",

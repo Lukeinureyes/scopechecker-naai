@@ -44,7 +44,7 @@ Bản thiết kế bấm thử: https://claude.ai/artifact/STuoTvhMz9oZVGwkCUSbF
 9. **Pipeline yêu cầu:** theo dõi mọi yêu cầu của mọi dự án theo 5 cột: Chờ duyệt → Cần hỏi lại khách → Đã báo giá → Khách đồng ý → Đã đóng (làm miễn phí hoặc khách từ chối). Mỗi cột ghi số yêu cầu và tổng tiền; lọc được theo dự án; bấm thẻ để xem chi tiết.
    - Trên máy tính: thấy cả 5 cột cùng lúc.
    - Trên điện thoại: mỗi lần một cột, **vuốt ngang** để sang cột khác; có hàng tên cột và nút ‹ › để nhảy cột. Bấm một thẻ thì mở màn duyệt gọn cho điện thoại (trưởng nhóm sửa nhãn, loại việc, số giờ bằng nút − / +, rồi chọn quyết định; thành viên chỉ xem).
-10. **Trợ lý chat** (thêm ngày 15/12/2026, chưa có trong bản thiết kế): khung chat để hỏi về dự án bằng tiếng Việt, ví dụ "khách nào phát sinh nhiều nhất tháng này?". AI tự tra dữ liệu rồi trả lời, kèm các bước đã tra.
+10. **Trợ lý chat** (thêm ngày 15/12/2026, chưa có trong bản thiết kế): khung chat để hỏi về dự án bằng tiếng Việt, ví dụ "khách nào phát sinh nhiều nhất tháng này?". AI tự tra dữ liệu rồi trả lời, kèm các bước đã tra. Từ 16/12/2026: không nằm trên thanh trên cùng nữa mà là **nút tròn ở góc dưới bên phải** mọi trang trong app; bấm vào mở khung chat ngay trên trang đang xem (trên điện thoại khung chat phủ cả màn hình). Ẩn ở màn duyệt yêu cầu để không che nút quyết định.
 - **Trên mọi màn:** thanh trên cùng có tên người dùng, nút **VI / EN** (app nhớ lựa chọn) và nút đăng xuất.
 
 ## 4. Dữ liệu cần lưu (nói đơn giản: các "bảng tính" trong kho dữ liệu)
