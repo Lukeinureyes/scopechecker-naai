@@ -174,7 +174,7 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 720px) {
   .topbar .inner { gap: 6px 12px; }
   .nav { order: 3; width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .nav a { padding: 0 10px; font-size: 14px; }
+  .nav a { padding: 0 10px; font-size: 14px; white-space: nowrap; flex: 0 0 auto; }
   .user .who span, .avatar { display: none; }
   .h1 { font-size: 24px; }
   .container { padding-top: 20px; }
@@ -332,3 +332,25 @@ h1, h2, h3, p { margin: 0; }
   flex: 0 0 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
   background: #eff6ff; color: #1d4ed8; font-size: 13px; font-weight: 700;
 }
+
+/* Trợ lý chat */
+.chat { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.chat-log { display: flex; flex-direction: column; gap: 12px; padding: 20px; min-height: 320px; max-height: 60vh; overflow-y: auto; }
+.bubble { max-width: 85%; padding: 12px 16px; border-radius: 14px; font-size: 16px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble.me { align-self: flex-end; background: var(--primary, #2563eb); color: #fff; border-bottom-right-radius: 4px; }
+.bubble.ai { align-self: flex-start; background: #f3f4f6; color: var(--ink); border-bottom-left-radius: 4px; }
+.bubble.ai.thinking { color: var(--ink-2); font-style: italic; }
+.bubble.err { align-self: flex-start; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; font-weight: 500; }
+.bubble .uses { margin-top: 10px; padding-top: 8px; border-top: 1px solid #e5e7eb; font-size: 13px; color: var(--ink-2); white-space: normal; }
+.bubble .uses ul { margin: 4px 0 0; padding-left: 18px; }
+.chat-samples { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); }
+.chip-btn {
+  border: 1px solid var(--line-2); background: #fff; color: var(--ink); border-radius: 999px;
+  padding: 8px 14px; font-size: 14px; font-weight: 500; cursor: pointer; min-height: 40px; text-align: left;
+}
+.chip-btn:hover:not(:disabled) { border-color: #2563eb; color: #1d4ed8; }
+.chip-btn:disabled { opacity: 0.55; cursor: default; }
+.chat-input { display: flex; gap: 10px; align-items: flex-end; padding: 12px 20px 8px; }
+.chat-input .textarea { flex: 1 1 auto; min-height: 52px; }
+.chat-input .btn { min-height: 52px; }
+@media (max-width: 600px) { .bubble { max-width: 95%; } .chat-log { max-height: 55vh; } }

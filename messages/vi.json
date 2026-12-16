@@ -34,6 +34,7 @@
     "check": "Kiểm tra tin nhắn",
     "approvals": "Chờ duyệt",
     "pipeline": "Pipeline",
+    "assistant": "Trợ lý",
     "settings": "Cài đặt"
   },
   "labels": {
@@ -398,5 +399,56 @@
     "noneSub": "Tài khoản này đã bị khóa hoặc chưa được thêm vào nhóm. Hãy nhờ trưởng nhóm kiểm tra.",
     "errorTitle": "Chưa tải được dữ liệu",
     "errorSub": "Không đọc được dữ liệu từ kho dữ liệu. Thử tải lại trang sau ít phút; nếu vẫn lỗi, kho dữ liệu có thể chưa được cài đặt xong."
+  },
+  "assistant": {
+    "title": "Trợ lý",
+    "sub": "Hỏi về dự án, yêu cầu của khách và tiền bằng tiếng Việt. AI tự tra dữ liệu của nhóm rồi trả lời.",
+    "logLabel": "Cuộc trò chuyện với trợ lý",
+    "emptyTitle": "Bạn muốn biết điều gì?",
+    "emptySub": "Gõ câu hỏi bên dưới hoặc bấm một câu hỏi mẫu. Mỗi câu hỏi thường dùng 2 lượt AI.",
+    "you": "Bạn",
+    "aiLabel": "Trợ lý",
+    "ai": {
+      "empty": "Hãy gõ câu hỏi trước khi gửi.",
+      "tooLong": "Câu hỏi quá dài (tối đa 1.000 ký tự).",
+      "noAccess": "Tài khoản này chưa dùng được trợ lý. Hãy đăng nhập lại.",
+      "noAiLocal": "Bản thử trên máy chưa nối kho dữ liệu nên trợ lý chưa chạy được. Hãy dùng app trên link Vercel.",
+      "noKey": "AI chưa được cài đặt (chưa có key AI hoặc key không đúng).",
+      "quota": "Đã hết lượt AI miễn phí hôm nay. Lượt mới có lại vào khoảng 14–15 giờ chiều (giờ Việt Nam).",
+      "rate": "AI đang nhận quá nhiều yêu cầu cùng lúc. Đợi khoảng 1 phút rồi hỏi lại.",
+      "busy": "Máy chủ AI đang bận (app đã tự thử lại). Thử lại sau vài phút.",
+      "bad": "AI trả lời không đúng khuôn. Hãy hỏi lại.",
+      "generic": "Chưa gọi được AI. Thử lại sau ít phút."
+    },
+    "thinking": "Trợ lý đang tra dữ liệu…",
+    "looked": "Đã tra dữ liệu ({n} lượt AI):",
+    "restart": "Bắt đầu lại",
+    "samplesLabel": "Câu hỏi mẫu",
+    "samples": {
+      "s1": "Khách nào phát sinh nhiều nhất tháng này?",
+      "s2": "Tổng tiền đã báo giá là bao nhiêu?",
+      "s3": "Đang có bao nhiêu yêu cầu chờ duyệt, của dự án nào?",
+      "s4": "Dự án quán cà phê Mộc còn mấy lần sửa logo?"
+    },
+    "inputLabel": "Câu hỏi của bạn",
+    "placeholder": "Ví dụ: Tháng này khách đã đồng ý trả thêm bao nhiêu tiền?",
+    "send": "Gửi",
+    "sending": "Đang hỏi…",
+    "hint": "Bấm Enter để gửi, Shift + Enter để xuống dòng. Cuộc trò chuyện không được lưu lại.",
+    "aiRef": "Mã lỗi để báo cho người làm app: {ref}",
+    "tools": {
+      "list_projects": "Xem danh sách dự án",
+      "get_project_details": "Xem chi tiết dự án",
+      "summarize_requests": "Tổng hợp yêu cầu và tiền",
+      "list_requests": "Liệt kê yêu cầu",
+      "other": "Dùng công cụ {name}"
+    },
+    "period": {
+      "today": "hôm nay",
+      "this_week": "tuần này",
+      "this_month": "tháng này",
+      "last_30_days": "30 ngày qua",
+      "all": "mọi thời gian"
+    }
   }
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useTransition } from "react";
+import { useEffect, useRef, useTransition } from "react";
 import { useStore } from "@/lib/store";
 import { createClient } from "@/lib/supabase/client";
 import { IconLogo } from "./Icons";
@@ -44,8 +44,21 @@ export default function TopBar({ minimal = false }: { minimal?: boolean }) {
     { id: "check", href: "/check", match: (p: string) => p.startsWith("/check") },
     { id: "approvals", href: "/approvals", match: (p: string) => p.startsWith("/approvals"), badge: pending },
     { id: "pipeline", href: "/pipeline", match: (p: string) => p.startsWith("/pipeline") || p.startsWith("/requests") },
+    { id: "assistant", href: "/assistant", match: (p: string) => p.startsWith("/assistant") },
     { id: "settings", href: "/settings", match: (p: string) => p.startsWith("/settings") },
   ].filter((n) => role === "leader" || n.id !== "settings");
+
+  // Trên điện thoại menu cuộn ngang: tự cuộn để mục đang mở luôn nhìn thấy được
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = navRef.current;
+    const cur = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !cur || nav.scrollWidth <= nav.clientWidth) return;
+    const left = cur.offsetLeft - nav.offsetLeft;
+    if (left < nav.scrollLeft || left + cur.offsetWidth > nav.scrollLeft + nav.clientWidth) {
+      nav.scrollLeft = left - (nav.clientWidth - cur.offsetWidth) / 2;
+    }
+  }, [pathname]);
 
   return (
     <>
@@ -69,7 +82,7 @@ export default function TopBar({ minimal = false }: { minimal?: boolean }) {
             {t("common.appName")}
           </Link>
           {!minimal && (
-            <nav className="nav noscroll" aria-label={t("common.navLabel")}>
+            <nav ref={navRef} className="nav noscroll" aria-label={t("common.navLabel")}>
               {items.map((n) => (
                 <Link key={n.id} href={n.href} aria-current={n.match(pathname) ? "page" : undefined}>
                   {t(`nav.${n.id}`)}

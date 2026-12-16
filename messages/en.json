@@ -34,6 +34,7 @@
     "check": "Check message",
     "approvals": "Pending approval",
     "pipeline": "Pipeline",
+    "assistant": "Assistant",
     "settings": "Settings"
   },
   "labels": {
@@ -398,5 +399,56 @@
     "noneSub": "This account is locked or hasn't been added to the team. Ask your team lead to check.",
     "errorTitle": "Couldn't load data",
     "errorSub": "The data could not be read from the database. Try reloading in a few minutes; if it still fails, the database may not be fully set up yet."
+  },
+  "assistant": {
+    "title": "Assistant",
+    "sub": "Ask about projects, client requests and money. The AI looks up your team's data and answers (answers are in Vietnamese).",
+    "logLabel": "Conversation with the assistant",
+    "emptyTitle": "What would you like to know?",
+    "emptySub": "Type a question below or tap a sample question. Each question usually uses 2 AI calls.",
+    "you": "You",
+    "aiLabel": "Assistant",
+    "ai": {
+      "empty": "Type a question before sending.",
+      "tooLong": "The question is too long (1,000 characters max).",
+      "noAccess": "This account can't use the assistant yet. Please sign in again.",
+      "noAiLocal": "The local preview isn't connected to the database, so the assistant can't run. Use the app on the Vercel link.",
+      "noKey": "The AI isn't set up (no AI key, or the key is wrong).",
+      "quota": "Today's free AI quota is used up. It resets around 2–3 pm Vietnam time.",
+      "rate": "The AI is getting too many requests at once. Wait about a minute and ask again.",
+      "busy": "The AI server is busy (the app already retried). Try again in a few minutes.",
+      "bad": "The AI's answer wasn't in the expected format. Please ask again.",
+      "generic": "Couldn't reach the AI. Try again in a few minutes."
+    },
+    "thinking": "The assistant is looking up data…",
+    "looked": "Looked up ({n} AI calls):",
+    "restart": "Start over",
+    "samplesLabel": "Sample questions",
+    "samples": {
+      "s1": "Which client asked for the most extra work this month?",
+      "s2": "What is the total amount quoted?",
+      "s3": "How many requests are waiting for approval, and for which projects?",
+      "s4": "How many logo revisions are left for the Mộc café project?"
+    },
+    "inputLabel": "Your question",
+    "placeholder": "E.g. How much extra have clients agreed to pay this month?",
+    "send": "Send",
+    "sending": "Asking…",
+    "hint": "Press Enter to send, Shift + Enter for a new line. The conversation is not saved.",
+    "aiRef": "Error code to share with the app maker: {ref}",
+    "tools": {
+      "list_projects": "Listed projects",
+      "get_project_details": "Opened project details",
+      "summarize_requests": "Summed up requests and money",
+      "list_requests": "Listed requests",
+      "other": "Used tool {name}"
+    },
+    "period": {
+      "today": "today",
+      "this_week": "this week",
+      "this_month": "this month",
+      "last_30_days": "last 30 days",
+      "all": "all time"
+    }
   }
 }
