@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { fakeSplitScope } from "@/lib/mock-data";
+import { extractScope } from "@/app/(app)/projects/actions";
 import { useFormat } from "@/lib/format";
 import { useLookups, useStore } from "@/lib/store";
 import type { Project, ScopeItem } from "@/lib/types";
@@ -30,6 +30,8 @@ export default function ScopeEditor({ projectId }: { projectId?: string }) {
   const [raw, setRaw] = useState(existing?.rawText ?? "");
   const [rows, setRows] = useState<Row[]>(existing ? toRows(existing.items) : []);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [canManual, setCanManual] = useState(false);
   const [savedId, setSavedId] = useState(existing?.id);
 
   if (projectId && !existing) {
@@ -43,13 +45,37 @@ export default function ScopeEditor({ projectId }: { projectId?: string }) {
   const lastLock = history.filter((h) => h.kind === "lock").slice(-1)[0];
   const stageIdx = stage === "paste" ? 0 : stage === "table" ? 1 : 2;
 
-  const extract = () => {
+  const extract = async () => {
     if (!name.trim() || !client.trim() || !raw.trim()) {
       setError(t("needName"));
+      setCanManual(false);
       return;
     }
     setError("");
-    setRows(fakeSplitScope(raw).map((r, i) => ({ key: `n${i}-${Date.now()}`, name: r.name, desc: r.desc, rev: r.maxRev === null ? "" : String(r.maxRev) })));
+    setCanManual(false);
+    setBusy(true);
+    let res: Awaited<ReturnType<typeof extractScope>>;
+    try {
+      res = await extractScope(raw);
+    } catch {
+      res = { ok: false, error: "generic" };
+    }
+    setBusy(false);
+    if (!res.ok) {
+      setError(t(`ai.${res.error}`));
+      setCanManual(res.error !== "noAccess");
+      return;
+    }
+    const stamp = Date.now();
+    setRows(res.items.map((r, i) => ({ key: `n${i}-${stamp}`, name: r.name, desc: r.desc, rev: r.maxRev === null ? "" : String(r.maxRev) })));
+    setStage("table");
+  };
+
+  /** Không dùng được AI (hết lượt, lỗi...): tự gõ hạng mục vào bảng */
+  const manual = () => {
+    setError("");
+    setCanManual(false);
+    setRows((rs) => (rs.length ? rs : [{ key: `n0-${Date.now()}`, name: "", desc: "", rev: "" }]));
     setStage("table");
   };
 
@@ -129,7 +155,11 @@ export default function ScopeEditor({ projectId }: { projectId?: string }) {
                 <span className="hint">{t("rawHint")}</span>
               </div>
               {error && <p className="error" role="alert">{error}</p>}
-              <button type="button" className="btn btn-primary btn-lg" style={{ alignSelf: "flex-start" }} onClick={extract}><IconSplit />{t("extract")}</button>
+              <div className="row">
+                <button type="button" className="btn btn-primary btn-lg" onClick={extract} disabled={busy} aria-busy={busy}><IconSplit />{busy ? t("extracting") : t("extract")}</button>
+                {canManual && <button type="button" className="btn btn-secondary" onClick={manual}>{t("manual")}</button>}
+              </div>
+              {busy && <span className="hint" role="status">{t("extractingHint")}</span>}
             </section>
           )}
 

@@ -225,7 +225,21 @@
     "rowName": "Item name, row {n}",
     "rowDesc": "Description, row {n}",
     "rowRev": "Free revisions, row {n}",
-    "rowDel": "Delete row {n}"
+    "rowDel": "Delete row {n}",
+    "extracting": "AI is reading…",
+    "extractingHint": "The AI usually needs about 10–30 seconds to read the text.",
+    "manual": "Type items myself",
+    "ai": {
+      "empty": "Paste the scope text before pressing AI split items.",
+      "tooLong": "The text is too long (about 15,000 characters max). Paste only the work description.",
+      "noAccess": "Only a signed-in team lead can use the AI. Please sign in again.",
+      "noKey": "The AI isn't set up (no AI key, or the key is wrong). You can still type the items yourself.",
+      "quota": "Today's free AI quota is used up. It resets around 2–3 pm Vietnam time. Meanwhile, you can type the items yourself.",
+      "rate": "The AI is getting too many requests at once. Wait about a minute and try again.",
+      "busy": "The AI server is busy. Try again in a few minutes.",
+      "bad": "The AI's answer wasn't in the expected format. Try again, or type the items yourself.",
+      "generic": "Couldn't reach the AI. Try again in a few minutes, or type the items yourself."
+    }
   },
   "check": {
     "title": "Check message",
